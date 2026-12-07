@@ -2,8 +2,11 @@ node_modules/
 .next/
 out/
 data/
-public/assets-redesign/img/
-public/icon.png
-public/apple-icon.png
 *.log
 .DS_Store
+.taste-skill/
+*.tsbuildinfo
+public/img/
+app/fonts/
+app/icon.png
+app/apple-icon.png

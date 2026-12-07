@@ -1,42 +1,73 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Motion from "@/components/Motion";
+import { STUDIO } from "@/lib/site";
+
+const archivo = localFont({
+  src: [
+    { path: "./fonts/archivo.woff2", style: "normal", weight: "100 900" },
+    { path: "./fonts/archivo-italic.woff2", style: "italic", weight: "100 900" },
+  ],
+  variable: "--font-archivo",
+  display: "swap",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://futuremk.com"),
-  title: "Future MK Photos — Team Headshots & Corporate Events in Dallas–Fort Worth",
+  metadataBase: new URL(STUDIO.url),
+  title: {
+    default: "Future MK Photos | Team Headshots and Corporate Events, Dallas-Fort Worth",
+    template: "%s | Future MK Photos",
+  },
   description:
-    "Corporate headshots photographed at your office anywhere in Dallas–Fort Worth. Published team pricing, and retouching included free on every headshot. Corporate events and brand content by Future MK Photos, Richardson TX.",
-  icons: { icon: "/icon.png", apple: "/apple-icon.png" },
+    "Corporate headshots photographed at your office anywhere in Dallas-Fort Worth, with published team pricing and retouching included free. Corporate events, brand content, weddings and portraits by Future MK Photos, Richardson TX.",
   openGraph: {
     type: "website",
-    title: "Future MK Photos — Team Headshots, Retouched Free",
-    description: "Your whole team's headshots, done at your office. Retouching included free. Dallas–Fort Worth.",
-    images: ["https://futuremk.com/assets-redesign/img/og-image.jpg"],
-    url: "https://futuremk.com/",
+    siteName: "Future MK Photos",
+    images: ["/img/og.jpg"],
   },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f0e0c",
+  width: "device-width",
+  initialScale: 1,
+};
+
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: STUDIO.name,
+  url: STUDIO.url,
+  email: STUDIO.email,
+  telephone: "+1-469-974-7444",
+  image: `${STUDIO.url}/img/og.jpg`,
+  founder: { "@type": "Person", name: STUDIO.lead },
+  foundingDate: String(STUDIO.since),
+  address: { "@type": "PostalAddress", addressLocality: "Richardson", addressRegion: "TX", addressCountry: "US" },
+  areaServed: "Dallas-Fort Worth, Texas",
+  sameAs: [STUDIO.instagram, STUDIO.galleries],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={archivo.variable}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144@500;1,9..144@400;1,9..144@500&family=Oswald:wght@500;600;700&display=swap"
-          rel="stylesheet"
-        />
-        <link rel="stylesheet" href="/assets-redesign/css/site.css" />
-        <link rel="stylesheet" href="/css/motion.css" />
+        {/* mark JS before paint so reveal states never flash */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       </head>
       <body>
-        <div className="grain" aria-hidden="true"></div>
+        <a className="skip" href="#main">Skip to content</a>
+        <div className="grain" aria-hidden="true" />
         <Header />
-        {children}
+        <main id="main">{children}</main>
         <Footer />
-        <script src="/assets-redesign/js/site.js" defer></script>
-        <script src="/js/motion.js" defer></script>
+        <Motion />
       </body>
     </html>
   );

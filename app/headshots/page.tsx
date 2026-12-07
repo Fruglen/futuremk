@@ -1,127 +1,216 @@
 import type { Metadata } from "next";
-import HeroCanvas from "@/components/HeroCanvas";
+import Link from "next/link";
+import ParticlePortrait from "@/components/heroes/ParticlePortrait";
+import ExplodedView from "@/components/ExplodedView";
+import TeamCalc from "@/components/TeamCalc";
+import Lines from "@/components/Lines";
+import Photo from "@/components/Photo";
+import Arrow from "@/components/Arrow";
+import Faq from "@/components/Faq";
+import { HEADSHOT_SESSION_FEE, HEADSHOT_TIERS, STUDIO } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Team Headshots in Dallas–Fort Worth — Published Pricing | Future MK Photos",
+  title: "Corporate Team Headshots at Your Office",
   description:
-    "Team headshots photographed at your office in Dallas–Fort Worth. Session fee $595 plus per-person rates published in full. One retouched headshot per person, retouching included free.",
-  openGraph: {
-    type: "website",
-    title: "Team Headshots — Future MK Photos",
-    description: "Studio-quality team headshots at your office. Full pricing published. Retouching included free.",
-    images: ["https://futuremk.com/assets-redesign/img/og-image.jpg"],
-    url: "https://futuremk.com/headshots",
-  },
+    "Team headshots photographed at your Dallas-Fort Worth office. $595 session fee, from $165 per person, one retouched headshot per person included free. Published pricing for 5 to 30+ people.",
+  alternates: { canonical: "/headshots" },
+  openGraph: { title: "Corporate Team Headshots, Retouched Free | Future MK Photos", url: "/headshots", images: ["/img/hs-white-suit.jpg"] },
 };
 
-const ld = {
-  "@context": "https://schema.org",
-  "@type": "Service",
-  name: "Team Headshots",
-  provider: { "@type": "Photographer", name: "Future MK Photos", telephone: "+1-469-974-7444", email: "info@futuremk.com", address: { "@type": "PostalAddress", addressLocality: "Richardson", addressRegion: "TX", addressCountry: "US" } },
-  areaServed: "Dallas–Fort Worth, Texas",
-  description: "On-site team headshot sessions: $595 session fee plus per-person rates, one retouched headshot per person included free.",
-};
+const money = (n: number) => "$" + n.toLocaleString("en-US");
 
 export default function Headshots() {
   return (
-    <main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <section className="page-hero">
-        <HeroCanvas />
-        <div className="wrap hero-grid">
-          <div className="hero-copy">
-            <p className="kicker">Team headshots · On-site</p>
-            <h1 className="h-giant" style={{ marginTop: 22 }}>
-              <span className="rl"><span>Studio headshots,</span></span>
-              <span className="rl"><span>in your office.</span></span>
-            </h1>
-            <p className="lede">We set up a full studio in your conference room, photograph your whole team in short guided slots, and deliver one consistent, brand-ready look — with one retouched headshot per person, included free.</p>
-            <div className="hero-cta">
-              <a className="btn" href="/book">Request your date</a>
-              <a className="btn ghost" href="#pricing">See the full card</a>
-            </div>
+    <>
+      <section className="hero hero-hs" aria-labelledby="hs-title">
+        <ParticlePortrait src="/img/face-2.jpg" alt="Corporate headshot of a man in a navy three-piece suit and glasses" />
+        <div className="scrim-b" />
+        <div className="wrap hero-inner">
+          <Lines as="h1" id="hs-title" className="display" lines={["Headshots for", "the whole team."]} delay={200} />
+          <div className="hs-facts" data-reveal style={{ ["--i" as string]: 3 }}>
+            <span>
+              <b>{money(HEADSHOT_SESSION_FEE)}</b> session fee
+            </span>
+            <span>
+              From <b>$165</b> per person
+            </span>
+            <span>
+              Retouching <b>free</b>
+            </span>
+            <span>At your office, anywhere in DFW</span>
           </div>
-          <div>
-            <div className="dither" data-dither>
-              <img src="/assets-redesign/img/strip-headshots.jpg" alt="Studio team headshot of a man in a navy suit against a light backdrop, hand-finished and retouched" width={760} height={1150} />
+          <div className="hero-sub" data-reveal style={{ ["--i" as string]: 4 }}>
+            <div className="btn-row">
+              <Link href="/book?service=headshots#booking" className="btn">
+                Book a headshot day <Arrow />
+              </Link>
+              <a href="#pricing" className="btn ghost">
+                See team pricing
+              </a>
             </div>
-            <p className="caption">The difference is the finish. Move across the portrait — the print dots resolve into the retouched photo, included free on every headshot.</p>
+            <p className="hero-hint">
+              <span className="dot" aria-hidden="true" /> Move your cursor through the portrait
+            </p>
           </div>
         </div>
       </section>
 
-      <section className="sect has-ascii" style={{ paddingTop: 0 }}>
-        <div className="ascii-field" aria-hidden="true"><div className="ascii-layer ascii-base"></div><div className="ascii-layer ascii-reveal"></div></div>
-        <div className="wrap">
-          <div className="sect-head">
-            <p className="kicker">How it works</p>
-            <h2 className="h-med" style={{ marginTop: 16 }}>Built around your team&rsquo;s calendar.</h2>
-          </div>
-          <div className="steps">
-            <div className="step" data-reveal><p className="n">Step 01</p><h3>Plan</h3><p>A short call: headcount, the look you want, and a schedule that fits your team&rsquo;s day.</p></div>
-            <div className="step" data-reveal><p className="n">Step 02</p><h3>We set up</h3><p>Setup, lighting and one backdrop — a full studio in your space, included in the session fee.</p></div>
-            <div className="step" data-reveal><p className="n">Step 03</p><h3>Shoot</h3><p>Short, guided slots for each person, photos reviewed as we go. Minimal disruption is the point.</p></div>
-            <div className="step" data-reveal><p className="n">Step 04</p><h3>Deliver</h3><p>An online gallery with every photo edited, one retouched headshot per person, and files sized for LinkedIn, your website and your Google profile.</p></div>
-          </div>
+      {/* WHAT'S IN THE DAY: exploded view */}
+      <section className="sect on-paper-2" aria-labelledby="xv-title" style={{ paddingBottom: 0 }}>
+        <div className="wrap sect-head" style={{ marginBottom: 0 }}>
+          <Lines id="xv-title" lines={["One price,", "five parts."]} />
+          <p className="lede" data-reveal>
+            Scroll to take a headshot day apart. Everything below is in the session fee or the per-person rate. Nothing is added later.
+          </p>
         </div>
+        <ExplodedView
+          photo="hs-navy-full"
+          alt="Full-length corporate portrait in a navy suit against a light studio backdrop"
+          title="Team headshot day"
+          parts={[
+            { title: "Setup and lighting", text: "We build a lit set in your conference room or office corner.", x: -27, y: -24 },
+            { title: "One backdrop", text: "One clean backdrop, the same behind every person.", x: 27, y: -26 },
+            { title: "Retouched, free", text: "One retouched headshot per person, finished by hand.", x: -30, y: 4 },
+            { title: "Online gallery", text: "Every person picks their frame from a private gallery.", x: 30, y: 6 },
+            { title: "Extras, edited", text: "Any other frames you select are delivered edited.", x: 0, y: 34 },
+          ]}
+        />
       </section>
 
-      <section className="sect" id="pricing" style={{ paddingTop: 0 }}>
-        <div className="wrap">
-          <div className="sect-head">
-            <p className="kicker">Pricing</p>
-            <h2 className="h-big" style={{ marginTop: 16 }}>Published in full.</h2>
-            <p className="lede">Session fee $595 — setup, lighting, one backdrop and the online gallery. Then a per-person rate that drops as your team grows. One retouched headshot per person is included free; additional selected images are delivered edited.</p>
-          </div>
-          <div className="price-table" data-reveal>
-            <table>
-              <thead><tr><th>Team size</th><th className="num">Per person</th><th className="num">Session + team total</th></tr></thead>
+      {/* PRICING */}
+      <section className="sect" id="pricing" aria-labelledby="pricing-title">
+        <div className="wrap split">
+          <div className="l">
+            <Lines id="pricing-title" className="h2 sm" lines={["Bigger team,", "lower rate."]} />
+            <p className="lede" data-reveal style={{ margin: "28px 0 40px" }}>
+              A {money(HEADSHOT_SESSION_FEE)} session fee, then a per-person rate that drops as your team grows.
+            </p>
+            <table className="price-table" data-reveal>
+              <caption className="small" style={{ captionSide: "bottom", textAlign: "left", paddingTop: 14 }}>
+                Totals include the {money(HEADSHOT_SESSION_FEE)} session fee.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Team size</th>
+                  <th scope="col" className="num">
+                    Per person
+                  </th>
+                  <th scope="col" className="num">
+                    Total
+                  </th>
+                </tr>
+              </thead>
               <tbody>
-                <tr><td>5 people</td><td className="num">$245</td><td className="num">$1,820</td></tr>
-                <tr><td>10 people</td><td className="num">$215</td><td className="num">$2,745</td></tr>
-                <tr><td>15 people</td><td className="num">$185</td><td className="num">$3,370</td></tr>
-                <tr className="pop"><td>25 people<span className="pop-tag">Lowest per-person rate</span></td><td className="num">$165</td><td className="num">$4,720</td></tr>
-                <tr><td>30+ people</td><td className="num">Custom</td><td className="num">Itemized quote</td></tr>
+                {HEADSHOT_TIERS.map((t) => (
+                  <tr key={t.people}>
+                    <td>{t.people} people</td>
+                    <td className="num">{money(t.per)}</td>
+                    <td className="num">{money(HEADSHOT_SESSION_FEE + t.per * t.people)}</td>
+                  </tr>
+                ))}
+                <tr>
+                  <td>30 or more</td>
+                  <td className="num">Custom</td>
+                  <td className="num">Custom quote</td>
+                </tr>
               </tbody>
             </table>
           </div>
-          <div className="price-note grainy">
-            <p>Every quote separates three named lines — session fee, per-person rate, and a usage license (six months of web and social use; paid-ad use priced on top, openly). Never one lump sum.</p>
-            <a className="btn" href="/book">Request your date</a>
+          <div className="r" data-reveal>
+            <TeamCalc />
           </div>
         </div>
       </section>
 
-      <section className="sect has-clouds" style={{ paddingTop: 0 }}>
-        <div className="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+      {/* WALL OF FACES */}
+      <section className="sect on-night" aria-labelledby="wall-title">
         <div className="wrap">
           <div className="sect-head">
-            <p className="kicker">Questions</p>
-            <h2 className="h-med" style={{ marginTop: 16 }}>Before you book.</h2>
+            <Lines id="wall-title" lines={["Same light,", "every face."]} />
+            <p className="lede" data-reveal>
+              A team page only looks like a team when every headshot matches. One set, one light, one crop, from the first person to the last.
+            </p>
           </div>
-          <div className="faq">
-            <details><summary>What is the difference between edited and retouched?</summary><div className="a">Edited: color corrected, brightness and contrast balanced, straightened and cropped — applied to every delivered photo. Retouched: hand-finished in Photoshop — skin smoothed, blemishes and stray hairs removed, teeth and eyes brightened, distractions removed. Retouching is included free on the named count.</div></details>
-            <details><summary>How much space do you need?</summary><div className="a">Tell us what space you have on the consultation call — a conference room or a clear corner of your office is the usual setup — and we plan the studio around it.</div></details>
-            <details><summary>How long does each person take?</summary><div className="a">Each person gets a short, guided slot, and we confirm exact timing for your headcount when we plan your day.</div></details>
-            <details><summary>How fast do we get our photos?</summary><div className="a">Your delivery window is confirmed in writing on your quote before you book.</div></details>
-            <details><summary>Can you match our existing headshots for new hires?</summary><div className="a">Ask us about matching new-hire headshots to your current look on your consultation call, and we will plan the setup to match.</div></details>
-            <details><summary>What does the usage license cover?</summary><div className="a">Six months of web and social use, named as its own line in every quote. Paid advertising use is priced on top, openly.</div></details>
+          <div className="face-wall" data-stagger>
+            <figure className="ph tall zoom" data-reveal>
+              <Photo name="hs-white-suit" alt="Man in a white pinstripe double-breasted suit" sizes="(max-width: 900px) 50vw, 33vw" />
+            </figure>
+            <figure className="ph zoom" data-reveal>
+              <Photo name="face-1" alt="Bearded man in a navy jacket and burgundy tie" sizes="(max-width: 900px) 50vw, 16vw" />
+            </figure>
+            <figure className="ph zoom" data-reveal>
+              <Photo name="face-6" alt="Woman with long braids, outdoor portrait" sizes="(max-width: 900px) 50vw, 16vw" />
+            </figure>
+            <figure className="ph tall zoom" data-reveal>
+              <Photo name="hs-pink-suit" alt="Man in a raspberry blazer holding a football" sizes="(max-width: 900px) 50vw, 33vw" />
+            </figure>
+            <figure className="ph zoom" data-reveal>
+              <Photo name="face-5" alt="Man in sunglasses and a cardigan, outdoor portrait" sizes="(max-width: 900px) 50vw, 16vw" />
+            </figure>
+            <figure className="ph zoom" data-reveal>
+              <Photo name="face-2" alt="Man in a three-piece navy suit and glasses" sizes="(max-width: 900px) 50vw, 16vw" />
+            </figure>
+            <figure className="ph wide zoom" data-reveal>
+              <Photo name="hs-team-medical" alt="Two clinic staff in scrubs and a white coat" sizes="(max-width: 900px) 100vw, 33vw" />
+            </figure>
+            <figure className="ph wide zoom" data-reveal>
+              <Photo name="ct-smoke" alt="Studio portrait of a man exhaling a cloud of smoke" sizes="(max-width: 900px) 100vw, 33vw" />
+            </figure>
           </div>
         </div>
       </section>
 
-      <section className="sect final-cta has-galaxy" style={{ paddingTop: 0 }}>
-        <div className="galaxy" aria-hidden="true"><img src="/assets-redesign/img/hero-retouched.jpg" alt="" /></div>
-        <div className="wrap">
-          <h2 className="h-big">Tell us your headcount and your date.</h2>
-          <p>We come back with a plan for the day and a flat, itemized quote.</p>
-          <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
-            <a className="btn" href="/book">Request your date</a>
-            <a className="btn ghost" href="tel:+14699747444">Call (469) 974-7444</a>
+      {/* HOW THE DAY RUNS */}
+      <section className="sect" aria-labelledby="run-title">
+        <div className="wrap split">
+          <div className="l">
+            <Lines id="run-title" className="h2 sm" lines={["How the day", "runs."]} />
+            <figure className="ph r-45 zoom" data-reveal style={{ marginTop: 48, maxWidth: 420 }}>
+              <Photo name="hs-edited" alt="Seated corporate portrait in a navy suit" sizes="(max-width: 900px) 90vw, 30vw" />
+            </figure>
+          </div>
+          <ol className="steps-list r" data-stagger>
+            <li data-reveal>
+              <h3 className="h3">Book the day</h3>
+              <p>Pick a weekday and a start time on the booking page. Tell us your team size and office address. Glen confirms by email with a written quote.</p>
+            </li>
+            <li data-reveal>
+              <h3 className="h3">We set up</h3>
+              <p>We arrive before your first person, build the light and the backdrop, and test it so the first frame looks like the last.</p>
+            </li>
+            <li data-reveal>
+              <h3 className="h3">Each person steps in</h3>
+              <p>Short sessions, one at a time, with direction on posture and expression. Nobody has to know how to pose.</p>
+            </li>
+            <li data-reveal>
+              <h3 className="h3">Pick and retouch</h3>
+              <p>Everyone chooses their frame in the online gallery. Each chosen headshot is retouched by hand, included in your price.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="sect on-paper-2" aria-labelledby="faq-title">
+        <div className="wrap split">
+          <div className="l">
+            <Lines id="faq-title" className="h2 sm" lines={["Questions", "teams ask."]} />
+            <p className="body" data-reveal style={{ marginTop: 28 }}>
+              Anything else: <a className="link" href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a> or <a className="link" href={STUDIO.phoneHref}>{STUDIO.phone}</a>.
+            </p>
+          </div>
+          <div className="r" data-reveal>
+            <Faq
+              items={[
+                ["Do you come to our office?", "Yes. Headshot days are photographed at your office anywhere in Dallas-Fort Worth. All we need is a quiet room or corner with a little space for the lights."],
+                ["What does the $595 session fee cover?", "Setup, lighting, one backdrop and the online gallery. The per-person rate then covers each person's session and their retouched headshot."],
+                ["Is retouching really included?", "Yes. One retouched headshot per person is included free. Any additional frames you select are delivered edited. More retouched frames can be quoted on request."],
+                ["What if our team is 30 people or more?", "Teams of 30 or more get a custom quote. Book a planning call or a headshot day and tell us your headcount."],
+                ["Can people who miss the day get photographed later?", "Tell us when you book and we will plan for it in your quote, so latecomers match the rest of the team."],
+              ]}
+            />
           </div>
         </div>
       </section>
-    </main>
+    </>
   );
 }

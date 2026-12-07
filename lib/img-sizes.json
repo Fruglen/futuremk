@@ -1,0 +1,290 @@
+{
+"ct-clothing": [
+1440,
+1800
+],
+"ct-night": [
+1200,
+1800
+],
+"ct-smoke": [
+1800,
+1200
+],
+"ev-andin": [
+1800,
+1200
+],
+"ev-convention": [
+1200,
+1800
+],
+"ev-dancefloor": [
+1800,
+1200
+],
+"ev-decor": [
+1800,
+1200
+],
+"ev-grad-ceremony": [
+1200,
+1800
+],
+"ev-laughing": [
+1192,
+1800
+],
+"ev-leo": [
+1200,
+1800
+],
+"ev-mocha": [
+1800,
+1200
+],
+"ev-neh": [
+1800,
+1200
+],
+"ev-red-dress": [
+1800,
+1224
+],
+"ev-sorority": [
+1800,
+1200
+],
+"ev-table": [
+1800,
+1200
+],
+"ev-vera": [
+1800,
+1200
+],
+"ev-white-party": [
+1800,
+1201
+],
+"ev-wine": [
+1200,
+1800
+],
+"face-1": [
+520,
+520
+],
+"face-2": [
+520,
+520
+],
+"face-3": [
+520,
+520
+],
+"face-4": [
+520,
+520
+],
+"face-5": [
+520,
+520
+],
+"face-6": [
+520,
+520
+],
+"hs-edited": [
+1080,
+1280
+],
+"hs-navy-full": [
+1312,
+1800
+],
+"hs-pink-suit": [
+1200,
+1800
+],
+"hs-retouched": [
+1080,
+1280
+],
+"hs-team-medical": [
+1800,
+1200
+],
+"hs-white-suit": [
+1800,
+1012
+],
+"og": [
+1200,
+630
+],
+"pt-arlette": [
+1440,
+1800
+],
+"pt-blu": [
+1800,
+1200
+],
+"pt-blue-gown": [
+1800,
+1131
+],
+"pt-cake": [
+1800,
+1200
+],
+"pt-child-cameroon": [
+608,
+760
+],
+"pt-daisy": [
+1800,
+1200
+],
+"pt-family-dark": [
+1800,
+1338
+],
+"pt-family-green": [
+1440,
+1800
+],
+"pt-family-trad": [
+1440,
+1800
+],
+"pt-fifteen": [
+1800,
+1249
+],
+"pt-flower-maternity": [
+1440,
+1800
+],
+"pt-golden": [
+1800,
+1200
+],
+"pt-grad-medal": [
+1200,
+1800
+],
+"pt-grad-rings": [
+1200,
+1800
+],
+"pt-grad-skyline": [
+1800,
+1200
+],
+"pt-lilac": [
+1344,
+1800
+],
+"pt-one-year": [
+1800,
+1200
+],
+"pt-pink-maternity": [
+1800,
+1200
+],
+"pt-ranch": [
+1800,
+1200
+],
+"pt-red-cake": [
+608,
+760
+],
+"pt-senior": [
+608,
+760
+],
+"pt-toddler-grass": [
+1440,
+1800
+],
+"wd-city-couple": [
+1290,
+1800
+],
+"wd-engagement-red": [
+1800,
+1200
+],
+"wd-fairy": [
+1800,
+1200
+],
+"wd-groomsmen": [
+1000,
+1000
+],
+"wd-heart-kiss": [
+1800,
+1200
+],
+"wd-heart": [
+1800,
+1458
+],
+"wd-kiss": [
+800,
+1000
+],
+"wd-lambe": [
+1200,
+1800
+],
+"wd-navy": [
+800,
+1000
+],
+"wd-staircase": [
+1201,
+1800
+],
+"wd-terence": [
+1800,
+1200
+],
+"wd-trad-couple": [
+1800,
+1200
+],
+"xm-brothers": [
+1800,
+1200
+],
+"xm-formal": [
+1800,
+1200
+],
+"xm-kids-tree": [
+1440,
+1800
+],
+"xm-pajama-rug": [
+1800,
+1200
+],
+"xm-pajama-stairs": [
+1440,
+1800
+],
+"xm-pajama-studio": [
+1800,
+1200
+],
+"xm-studio-eight": [
+1440,
+1800
+]
+}

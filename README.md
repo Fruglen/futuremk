@@ -1,34 +1,51 @@
-# Future MK Photos — futuremk.com
+# Future MK Photos: futuremk.com
 
-The Future MK Photos website: a dynamic Next.js (App Router) app with a real
-booking system. Cream/paper design (#f6f1e6) with a single accent (#ffc61a),
-WebGL hero motion, and the full named-effect library from the redesign.
+Next.js 15 (App Router, TypeScript) site for Future MK Photos, Richardson TX.
+Push to `main` deploys to futuremk.com through the connected Vercel project.
 
 ## Pages
-- `/` — corporate home: Before/After hero, image accordion, exploded pricing, spiral gallery
-- `/headshots` — team headshots with dither-resolve hero portrait
-- `/weddings` — weddings with video-ribbon hero
-- `/book` — booking: service picker, calendar, time slots → POST /api/bookings
-- `/privacy`, `/terms`
-- `/admin/bookings?token=…` — token-gated list of booking requests
+| Route | Hero signature effect |
+| --- | --- |
+| `/` | Before/After Hero (drag edited vs retouched headshot, 3D tilt) |
+| `/headshots` | Particle Portrait (WebGL, three.js) |
+| `/events` | Spiral Gallery (CSS 3D helix) |
+| `/weddings` | Liquid Distortion (WebGL shader) |
+| `/portraits` | 3D Parallax (layered depth) |
+| `/christmas-minis` | Season Swap with snowfall (tap to swap scene) |
+| `/book` | Halftone Hover (canvas dot field) + the booking flow |
+| `/privacy`, `/terms` | Background Text + 3D Bend |
+| `/admin/bookings?token=…` | Token-gated list of booking requests |
 
 ## Booking system
-`POST /api/bookings` validates the request, emails it to info@futuremk.com,
-and stores it durably.
+`/book` runs service → date → time → details → submit, entirely on-site.
+`POST /api/bookings` validates against the same rules as the UI (`lib/site.ts`),
+rejects double-booked slots (409), stores the request, then emails it to
+info@futuremk.com. `GET /api/availability?date=YYYY-MM-DD` returns requested
+times so the calendar greys them out.
 
-Environment variables (set in the Vercel project for production):
-- `RESEND_API_KEY` — enables the booking email (Resend). Without it, bookings
-  are still stored and marked "not-sent" in the admin view.
-- `RESEND_FROM` — optional sender, e.g. `Future MK Photos <bookings@futuremk.com>`
-- `BOOKING_NOTIFY_EMAIL` — optional, defaults to info@futuremk.com
-- `DATABASE_URL` — optional Neon/Postgres URL; bookings go to the
-  `fmk_bookings` table. Without it, a server-side JSONL store is used.
-- `ADMIN_TOKEN` — protects /admin/bookings and /api/admin/bookings
+Storage, in order: Postgres when `DATABASE_URL` is set (table `fmk_bookings`),
+otherwise a JSONL file (`data/` locally, `/tmp` on Vercel, which is not durable).
+Every booking is also written to the server log as a `FMK_BOOKING {…}` line.
 
-## Assets
-Photos live in `assets-src/` as base64 text (so the repo can carry them
-through text-only tooling) and are decoded into `public/` by
-`scripts/decode-assets.mjs` on every build (`prebuild`).
+Email, in order: Resend when `RESEND_API_KEY` is set; otherwise FormSubmit
+(formsubmit.co) to info@futuremk.com. The email status is stored on the booking.
+
+### Environment variables (Vercel)
+- `RESEND_API_KEY`: booking emails via Resend (recommended).
+- `RESEND_FROM`: optional sender, default `Future MK Photos <bookings@futuremk.com>` (domain must be verified in Resend).
+- `BOOKING_NOTIFY_EMAIL`: optional, default `info@futuremk.com`.
+- `DATABASE_URL`: Postgres/Neon for durable storage.
+- `ADMIN_TOKEN`: protects `/admin/bookings` and `/api/admin/bookings`.
+- `FORMSUBMIT_DISABLED=1`: turn off the FormSubmit fallback (used for local tests).
+
+## Photos and binary assets
+All photographs are Glen Fru's client work, from his Picflow galleries and
+Instagram. Because the repo is pushed through a text-only sync, binaries live
+in `assets-src/` as base64 (`img/`, `fonts/`, icons) and
+`scripts/decode-assets.mjs` decodes them into `public/img/`, `app/fonts/` and
+`app/icon.png` before every `dev` and `build` (npm pre-scripts). Pixel sizes
+live in `lib/img-sizes.json`. To add a photo: resize it (long edge ≤ 1800px),
+base64 it into `assets-src/img/<name>.jpg.b64`, add its size to the JSON.
 
 ## Develop
 ```bash

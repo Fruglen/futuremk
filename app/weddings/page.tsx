@@ -1,105 +1,181 @@
 import type { Metadata } from "next";
-import HeroCanvas from "@/components/HeroCanvas";
+import Link from "next/link";
+import LiquidHero from "@/components/heroes/LiquidHero";
+import Lines from "@/components/Lines";
+import Photo from "@/components/Photo";
+import Arrow from "@/components/Arrow";
+import Faq from "@/components/Faq";
 
 export const metadata: Metadata = {
-  title: "Wedding Photography & Film in Dallas–Fort Worth | Future MK Photos",
+  title: "Wedding Photography and Film in Dallas-Fort Worth",
   description:
-    "Wedding photography from $1,500 with 40 retouched signature images included free, and wedding film from $2,000. Premium collections quoted on consultation. Future MK Photos, Dallas–Fort Worth.",
-  openGraph: {
-    type: "website",
-    title: "Weddings — Future MK Photos",
-    description: "Wedding photography from $1,500 (40 retouched signature images included free). Wedding film from $2,000.",
-    images: ["https://futuremk.com/assets-redesign/img/og-image.jpg"],
-    url: "https://futuremk.com/weddings",
-  },
+    "Wedding photography from $1,500 and wedding films from $2,000 across Dallas-Fort Worth. Full gallery edited, 40 retouched signature images included free. White weddings and traditional marriages.",
+  alternates: { canonical: "/weddings" },
+  openGraph: { title: "Weddings | Future MK Photos", url: "/weddings", images: ["/img/wd-terence.jpg"] },
 };
 
-function RibbonSet() {
-  return (
-    <div className="ribbon-set">
-      <figure className="ribbon-frame"><img src="/assets-redesign/img/wedding-1.jpg" alt="" /></figure>
-      <figure className="ribbon-frame"><img src="/assets-redesign/img/wedding-3.jpg" alt="" /></figure>
-      <figure className="ribbon-frame"><img src="/assets-redesign/img/wedding-2.jpg" alt="" /></figure>
-      <figure className="ribbon-frame"><img src="/assets-redesign/img/liquid-events.jpg" alt="" /></figure>
-      <figure className="ribbon-frame"><img src="/assets-redesign/img/portrait-red.jpg" alt="" /></figure>
-      <figure className="ribbon-frame"><img src="/assets-redesign/img/portrait-child.jpg" alt="" /></figure>
-    </div>
-  );
-}
+const HERO = ["/img/wd-terence.jpg", "/img/wd-trad-couple.jpg", "/img/wd-heart-kiss.jpg", "/img/wd-engagement-red.jpg"];
+const HERO_ALTS = [
+  "Bride and groom face to face, outdoor wedding portrait",
+  "Couple in matching traditional attire at their traditional marriage",
+  "Couple embracing in front of a white rose heart at their engagement party",
+  "Engaged couple in gold and burgundy in front of a wall of red roses",
+];
 
 export default function Weddings() {
   return (
-    <main>
-      <section className="page-hero">
-        <HeroCanvas />
-        <div className="wrap">
-          <p className="kicker">Weddings &amp; portraits</p>
-          <h1 className="h-giant serif" style={{ marginTop: 22 }}>
-            <span className="rl"><span>Weddings,</span></span>
-            <span className="rl"><span>told properly.</span></span>
-          </h1>
-          <p className="lede">A wedding is a live event with no second take. We photograph and film it the way it actually felt — and finish the images by hand, the same standard as our corporate work.</p>
-          <div className="hero-cta">
-            <a className="btn" href="/book">Check your date</a>
-            <a className="btn ghost" href="tel:+14699747444">Call (469) 974-7444</a>
-          </div>
-        </div>
-        <div className="ribbon" aria-hidden="true">
-          <div className="ribbon-track">
-            <RibbonSet />
-            <RibbonSet />
-          </div>
-        </div>
-      </section>
-
-      <section className="sect" style={{ paddingTop: 0 }}>
-        <div className="wrap">
-          <div className="gallery-grid">
-            <figure><img src="/assets-redesign/img/wedding-1.jpg" alt="Bride and groom in naval dress whites sharing a kiss beside a classic car" loading="lazy" /><figcaption className="caption">Wedding day — Dallas–Fort Worth.</figcaption></figure>
-            <figure><img src="/assets-redesign/img/wedding-3.jpg" alt="Couple in traditional wedding dress sharing a kiss" loading="lazy" /><figcaption className="caption">Traditional celebrations, photographed as they are.</figcaption></figure>
-            <figure><img src="/assets-redesign/img/wedding-2.jpg" alt="Groomsmen in traditional dress standing together outdoors" loading="lazy" /><figcaption className="caption">The people who stood with you.</figcaption></figure>
-            <figure><img src="/assets-redesign/img/liquid-events.jpg" alt="A proposal moment beneath a floral arch" loading="lazy" /><figcaption className="caption">Proposals and engagements.</figcaption></figure>
-            <figure><img src="/assets-redesign/img/portrait-red.jpg" alt="Portrait of a woman in a red dress holding a birthday cake" loading="lazy" /><figcaption className="caption">Portraits and celebrations.</figcaption></figure>
-            <figure><img src="/assets-redesign/img/portrait-child.jpg" alt="Child's portrait in traditional dress, photographed in studio" loading="lazy" /><figcaption className="caption">Family portraits, finished by hand.</figcaption></figure>
-          </div>
-        </div>
-      </section>
-
-      <section className="sect" style={{ paddingTop: 0 }}>
-        <div className="wrap wed-grid">
-          <div>
-            <p className="kicker">Pricing</p>
-            <h2 className="h-big serif" style={{ marginTop: 16 }}>From-prices, in the open.</h2>
-            <svg className="brushline brush-serif" viewBox="0 0 600 26" preserveAspectRatio="none" aria-hidden="true"><path pathLength={100} d="M8 15 C 140 8, 260 20, 390 11 S 540 9, 592 12" /></svg>
-            <p className="lede" style={{ marginTop: 18 }}>Premium collections are quoted on a consultation call — but the starting points are published, and every wedding package names its retouched count, included free.</p>
-            <ul className="wed-list">
-              <li><span>Wedding photography — 40 retouched signature images included free</span><b>from $1,500</b></li>
-              <li><span>Wedding film — finished film, edited and color graded</span><b>from $2,000</b></li>
-              <li><span>Portrait &amp; family sessions — 10 retouched images of your choice included free</span><b>$350</b></li>
-            </ul>
-          </div>
-          <div>
-            <p className="kicker">How booking works</p>
-            <div className="steps" style={{ gridTemplateColumns: "1fr", marginTop: 22 }}>
-              <div className="step" data-reveal><p className="n">Step 01</p><h3>Check your date</h3><p>Send a booking request from our <a href="/book">booking page</a>. Dates are held in the order couples ask.</p></div>
-              <div className="step" data-reveal><p className="n">Step 02</p><h3>Plan the day</h3><p>We walk the timeline together — coverage, family photos, and the moments that cannot be missed.</p></div>
-              <div className="step" data-reveal><p className="n">Step 03</p><h3>Relive it</h3><p>Your gallery of edited photos, with your retouched signature images finished by hand and included free.</p></div>
+    <>
+      <section className="hero hero-wd" aria-labelledby="wd-title">
+        <LiquidHero images={HERO} alts={HERO_ALTS} />
+        <div className="scrim-t" />
+        <div className="scrim-b" />
+        <div className="wrap hero-inner">
+          <Lines as="h1" id="wd-title" className="display" lines={["The day,", "as it felt."]} delay={200} />
+          <div className="hero-sub" data-reveal style={{ ["--i" as string]: 3 }}>
+            <p className="lede">Wedding photography from $1,500 and wedding films from $2,000, anywhere in Dallas-Fort Worth.</p>
+            <div className="btn-row">
+              <Link href="/book?service=wedding#booking" className="btn">
+                Check your date <Arrow />
+              </Link>
+              <a href="#packages" className="btn ghost">
+                Packages
+              </a>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="sect final-cta has-halftone" style={{ paddingTop: 0 }}>
-        <canvas className="halftone" aria-hidden="true"></canvas>
+      {/* STATEMENT */}
+      <section className="sect" aria-labelledby="wd-intro">
+        <div className="wrap split">
+          <div className="l-wide">
+            <Lines id="wd-intro" className="h2 sm" lines={["Two families.", "One long day."]} />
+            <p className="lede" data-reveal style={{ marginTop: 32, maxWidth: "40ch" }}>
+              White weddings, traditional marriages, wine carrying, the reception that runs past midnight. We photograph and film the whole of it, and the people who made it happen.
+            </p>
+          </div>
+          <figure className="r-narrow ph r-45" data-reveal>
+            <Photo name="wd-staircase" alt="Bride and groom facing each other on a grand double staircase" sizes="(max-width: 900px) 100vw, 30vw" />
+          </figure>
+        </div>
+      </section>
+
+      {/* PACKAGES */}
+      <section className="sect on-night" id="packages" aria-labelledby="pk-title">
         <div className="wrap">
-          <h2 className="h-big serif">Your date, checked in one call.</h2>
-          <p>Tell us the date and the venue. We come back with coverage options and a clear quote.</p>
-          <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
-            <a className="btn" href="/book">Check your date</a>
-            <a className="btn ghost" href="tel:+14699747444">Call (469) 974-7444</a>
+          <div className="sect-head">
+            <Lines id="pk-title" lines={["Photo, film,", "or both."]} />
+            <p className="lede" data-reveal>
+              Starting prices below. Premium collections with extended coverage are quoted on a planning call.
+            </p>
+          </div>
+          <div className="offers" data-stagger>
+            <article className="offer" data-reveal>
+              <div className="ph">
+                <Photo name="wd-kiss" alt="Groom in purple agbada kissing the bride" sizes="(max-width: 800px) 100vw, 50vw" />
+              </div>
+              <div className="offer-body">
+                <h3 className="h3">Wedding photography</h3>
+                <p className="offer-price">
+                  <small>from</small>$1,500
+                </p>
+                <ul>
+                  <li>Full wedding gallery, every delivered image edited</li>
+                  <li>40 retouched signature images, included free</li>
+                  <li>Online gallery for viewing, sharing and downloads</li>
+                </ul>
+                <Link href="/book?service=wedding#booking" className="btn">
+                  Book photography <Arrow />
+                </Link>
+              </div>
+            </article>
+            <article className="offer" data-reveal>
+              <div className="ph">
+                <Photo name="wd-navy" alt="Bride in lace kissing a groom in naval dress whites" sizes="(max-width: 800px) 100vw, 50vw" />
+              </div>
+              <div className="offer-body">
+                <h3 className="h3">Wedding film</h3>
+                <p className="offer-price">
+                  <small>from</small>$2,000
+                </p>
+                <ul>
+                  <li>Full wedding film, edited and color graded start to finish</li>
+                  <li>Ceremony and speeches captured in full</li>
+                  <li>Online delivery, ready to share</li>
+                </ul>
+                <Link href="/book?service=wedding#booking" className="btn">
+                  Book a film <Arrow />
+                </Link>
+              </div>
+            </article>
           </div>
         </div>
       </section>
-    </main>
+
+      {/* GALLERY */}
+      <section className="sect" aria-labelledby="wd-gal">
+        <div className="wrap">
+          <div className="sect-head">
+            <Lines id="wd-gal" lines={["From the", "galleries"]} />
+            <p className="lede" data-reveal>
+              Real couples, real days. Every photograph here is from a Future MK client gallery.
+            </p>
+          </div>
+          <div className="edit-grid">
+            {[
+              ["wd-trad-couple", "Couple in matching traditional attire, seated together"],
+              ["wd-groomsmen", "Groom and groomsmen in lavender agbada and sunglasses"],
+              ["wd-city-couple", "Couple in black and gold traditional wear against a city skyline at night"],
+              ["wd-heart", "Surprise proposal in front of a white rose heart and neon sign"],
+              ["wd-lambe", "Bride and groom in traditional dress at their traditional marriage"],
+              ["wd-fairy", "Reception table set with woven chargers and gold cutlery"],
+            ].map(([n, a]) => (
+              <figure key={n} className="ph zoom" data-reveal>
+                <Photo name={n} alt={a} sizes="(max-width: 800px) 100vw, 55vw" />
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* EDITED VS RETOUCHED FOR WEDDINGS */}
+      <section className="sect on-paper-2" aria-labelledby="wd-ret">
+        <div className="wrap split">
+          <div className="l">
+            <Lines id="wd-ret" className="h2 sm" lines={["40 retouched,", "all of it free."]} />
+          </div>
+          <div className="r" data-stagger>
+            <p className="lede" data-reveal>
+              Every photo in your gallery is edited: color, brightness and contrast corrected, cropped and straightened. Forty of the best, chosen for portraits, details and key moments, are then retouched by hand in Photoshop.
+            </p>
+            <p className="body" data-reveal style={{ marginTop: 24 }}>
+              Many photographers charge for every retouched photo. Ours are in the package price. Want more than forty? They can be added and quoted. Films are edited and color graded from start to finish; retouching applies to stills.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="sect" aria-labelledby="wd-faq">
+        <div className="wrap split">
+          <div className="l">
+            <Lines id="wd-faq" className="h2 sm" lines={["Before you", "book."]} />
+            <figure className="ph r-34" data-reveal style={{ marginTop: 40, maxWidth: 380 }}>
+              <Photo name="wd-staircase" alt="Bride and groom on a staircase" sizes="380px" />
+            </figure>
+          </div>
+          <div className="r" data-reveal>
+            <Faq
+              items={[
+                ["Do you photograph traditional weddings?", "Yes. Traditional marriages, wine carrying and cultural ceremonies are a big part of our wedding work, alongside church and venue weddings."],
+                ["Can we book photo and film together?", "Yes. Choose wedding on the booking page and mention both in your notes. Glen sends one written quote covering photo and film."],
+                ["How do we hold our date?", "Send a booking request for your wedding date. Glen replies by email with a written quote and the next step to secure the date."],
+                ["Do you travel outside Dallas-Fort Worth?", "Tell us where the wedding is in your request and Glen will cover travel in your quote."],
+                ["How are photos delivered?", "In an online gallery where you and your guests can view, share and download."],
+              ]}
+            />
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
