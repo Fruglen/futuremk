@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+data/
+public/assets-redesign/img/
+public/icon.png
+public/apple-icon.png
+*.log
+.DS_Store
