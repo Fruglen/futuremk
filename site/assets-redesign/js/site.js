@@ -911,3 +911,280 @@
   var yr = document.querySelector("[data-year]");
   if (yr) yr.textContent = String(new Date().getFullYear());
 })();
+
+/* ============================================================
+   BOOKING PAGE — calendar · slots · validation · email submit
+   The site is static: a booking request is POSTed to the
+   FormSubmit AJAX endpoint for info@futuremk.com, which
+   forwards it straight to that inbox. A request is NOT a
+   confirmed booking — Future MK confirms by email.
+   ============================================================ */
+(function () {
+  "use strict";
+  var form = document.getElementById("book-form");
+  if (!form) return;
+
+  var ENDPOINT = "https://formsubmit.co/ajax/info@futuremk.com";
+  var WINDOW_DAYS = 90;
+  var MINI_DATES = ["2026-12-12", "2026-12-19"]; // Christmas minis: Sat Dec 12 + overflow Sat Dec 19, 2026
+  var DAY_SLOTS = ["9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM", "7:00 PM"];
+  var MINI_SLOTS = ["2:00 PM", "2:15 PM", "2:30 PM", "2:45 PM", "3:00 PM", "3:15 PM", "3:30 PM", "3:45 PM", "4:00 PM", "4:15 PM", "4:30 PM", "4:45 PM"];
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+
+  var today = startOfDay(new Date());
+  var lastDay = startOfDay(new Date());
+  lastDay.setDate(lastDay.getDate() + WINDOW_DAYS);
+
+  var state = {
+    service: "",
+    serviceEl: null,
+    isMinis: false,
+    date: null,       // Date at local midnight
+    time: "",
+    viewYear: today.getFullYear(),
+    viewMonth: today.getMonth()
+  };
+
+  var grid = document.getElementById("cal-grid");
+  var monthLabel = document.getElementById("cal-month");
+  var prevBtn = document.getElementById("cal-prev");
+  var nextBtn = document.getElementById("cal-next");
+  var calNote = document.getElementById("cal-note");
+  var pickedLine = document.getElementById("picked-date");
+  var slotWrap = document.getElementById("slot-wrap");
+  var slotGrid = document.getElementById("slot-grid");
+  var slotLabel = document.getElementById("slot-label");
+  var summaryLine = document.getElementById("bk-summary-line");
+  var submitBtn = document.getElementById("bk-submit");
+  var mainError = document.getElementById("bk-error-main");
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  function isMiniDate(d) { return MINI_DATES.indexOf(ymd(d)) !== -1; }
+  function dateEnabled(d) {
+    if (d < today || d > lastDay) return false;
+    if (state.isMinis) return isMiniDate(d);
+    return true;
+  }
+
+  function fmtLong(d) {
+    var days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    return days[d.getDay()] + ", " + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+  }
+
+  function renderCalendar() {
+    monthLabel.textContent = MONTHS[state.viewMonth] + " " + state.viewYear;
+    grid.innerHTML = "";
+    var first = new Date(state.viewYear, state.viewMonth, 1);
+    var startDow = first.getDay();
+    var daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+    for (var i = 0; i < startDow; i++) {
+      var empty = document.createElement("span");
+      empty.className = "cal-empty";
+      grid.appendChild(empty);
+    }
+    for (var day = 1; day <= daysInMonth; day++) {
+      (function (dayNum) {
+        var d = new Date(state.viewYear, state.viewMonth, dayNum);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cal-day";
+        btn.textContent = String(dayNum);
+        btn.setAttribute("role", "gridcell");
+        if (ymd(d) === ymd(today)) btn.classList.add("is-today");
+        if (state.date && ymd(d) === ymd(state.date)) btn.classList.add("is-picked");
+        if (!dateEnabled(d)) {
+          btn.disabled = true;
+        } else {
+          btn.addEventListener("click", function () { pickDate(d); });
+        }
+        grid.appendChild(btn);
+      })(day);
+    }
+    var viewStart = new Date(state.viewYear, state.viewMonth, 1);
+    var viewEnd = new Date(state.viewYear, state.viewMonth + 1, 0);
+    prevBtn.disabled = viewEnd < today;
+    nextBtn.disabled = viewStart > lastDay;
+  }
+
+  function renderSlots() {
+    slotGrid.innerHTML = "";
+    state.time = "";
+    if (!state.date) { slotWrap.hidden = true; return; }
+    var slots = state.isMinis ? MINI_SLOTS : DAY_SLOTS;
+    slotLabel.textContent = state.isMinis ? "Mini session start time — 15 minutes" : "Start time";
+    slots.forEach(function (t) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "slot";
+      b.textContent = t;
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", "false");
+      b.addEventListener("click", function () {
+        state.time = t;
+        slotGrid.querySelectorAll(".slot").forEach(function (s) {
+          s.classList.remove("is-picked");
+          s.setAttribute("aria-checked", "false");
+        });
+        b.classList.add("is-picked");
+        b.setAttribute("aria-checked", "true");
+        hideError("time");
+        updateSummary();
+      });
+      slotGrid.appendChild(b);
+    });
+    slotWrap.hidden = false;
+  }
+
+  function pickDate(d) {
+    state.date = d;
+    hideError("date");
+    pickedLine.hidden = false;
+    pickedLine.textContent = "You picked " + fmtLong(d) + ".";
+    renderCalendar();
+    renderSlots();
+    updateSummary();
+  }
+
+  function updateSummary() {
+    if (state.service && state.date && state.time) {
+      summaryLine.textContent = state.service + " — " + fmtLong(state.date) + " at " + state.time + ". Send it, and we reply by email to confirm.";
+    } else if (state.service && state.date) {
+      summaryLine.textContent = state.service + " — " + fmtLong(state.date) + ". Now pick a start time.";
+    } else if (state.service) {
+      summaryLine.textContent = state.service + ". Now pick a date" + (state.isMinis ? " — minis run Sat Dec 12 and Sat Dec 19 only." : ".");
+    } else {
+      summaryLine.textContent = "Choose a service, a date and a time above — your request summary will appear here.";
+    }
+  }
+
+  function showError(key) {
+    var el = form.querySelector('[data-error-for="' + key + '"]');
+    if (el) el.hidden = false;
+  }
+  function hideError(key) {
+    var el = form.querySelector('[data-error-for="' + key + '"]');
+    if (el) el.hidden = true;
+  }
+
+  /* service selection */
+  form.querySelectorAll('input[name="service"]').forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      state.service = radio.value;
+      state.serviceEl = radio;
+      state.isMinis = radio.hasAttribute("data-minis");
+      hideError("service");
+      calNote.textContent = state.isMinis
+        ? "Christmas minis run on two Saturdays only: Dec 12 and Dec 19, 2026, at Prairie Creek Park in Richardson."
+        : "Booking opens 90 days ahead. Start times are on the hour.";
+      /* a picked date may not survive a service switch (minis have fixed dates) */
+      if (state.date && !dateEnabled(state.date)) {
+        state.date = null;
+        state.time = "";
+        pickedLine.hidden = true;
+        slotWrap.hidden = true;
+      }
+      renderCalendar();
+      updateSummary();
+    });
+  });
+
+  prevBtn.addEventListener("click", function () {
+    state.viewMonth--;
+    if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
+    renderCalendar();
+  });
+  nextBtn.addEventListener("click", function () {
+    state.viewMonth++;
+    if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+    renderCalendar();
+  });
+
+  /* validation */
+  function field(id) { return document.getElementById(id); }
+  function checkField(id, key, ok) {
+    var el = field(id);
+    if (!ok) { showError(key); el.classList.add("bk-invalid"); return false; }
+    hideError(key); el.classList.remove("bk-invalid"); return true;
+  }
+  ["bk-name", "bk-email", "bk-phone"].forEach(function (id) {
+    field(id).addEventListener("input", function () {
+      field(id).classList.remove("bk-invalid");
+      hideError(id.replace("bk-", ""));
+    });
+  });
+
+  function validate() {
+    var ok = true;
+    if (!state.service) { showError("service"); ok = false; }
+    if (!state.date) { showError("date"); ok = false; }
+    if (state.date && !state.time) { showError("time"); ok = false; }
+    var name = field("bk-name").value.trim();
+    var email = field("bk-email").value.trim();
+    var phone = field("bk-phone").value.trim();
+    if (!checkField("bk-name", "name", name.length > 1)) ok = false;
+    if (!checkField("bk-email", "email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) ok = false;
+    if (!checkField("bk-phone", "phone", phone.replace(/\D/g, "").length >= 7)) ok = false;
+    return ok;
+  }
+
+  /* submit — the request is emailed straight to info@futuremk.com */
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    mainError.hidden = true;
+    if (field("bk-name").form.querySelector('input[name="_honey"]').value) return; // bot trap
+    if (!validate()) {
+      mainError.textContent = "A few things are missing — they are marked above. Fix them and send again.";
+      mainError.hidden = false;
+      var firstErr = form.querySelector(".bk-error:not([hidden])");
+      if (firstErr) firstErr.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    var name = field("bk-name").value.trim();
+    var email = field("bk-email").value.trim();
+    var payload = {
+      _subject: "New booking request — " + state.service + " — " + fmtLong(state.date) + " at " + state.time,
+      _template: "table",
+      _replyto: email,
+      _captcha: "false",
+      "Service": state.service,
+      "Date": fmtLong(state.date),
+      "Start time": state.time,
+      "Name": name,
+      "Email": email,
+      "Phone": field("bk-phone").value.trim(),
+      "Event location": field("bk-location").value.trim() || "—",
+      "Notes": field("bk-notes").value.trim() || "—"
+    };
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok && data && (data.success === "true" || data.success === true)) {
+          document.getElementById("bk-done-line").textContent =
+            state.service + " — " + fmtLong(state.date) + " at " + state.time + ", requested by " + name + ".";
+          form.hidden = true;
+          var done = document.getElementById("book-done");
+          done.hidden = false;
+          done.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+          throw new Error("send failed");
+        }
+      });
+    }).catch(function () {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Send booking request";
+      mainError.textContent = "Your request could not be sent just now. Please call (469) 974-7444 or email info@futuremk.com and we will book you in directly.";
+      mainError.hidden = false;
+    });
+  });
+
+  renderCalendar();
+  updateSummary();
+})();
