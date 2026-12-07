@@ -375,6 +375,538 @@
     else pImg.addEventListener("load", initParticles);
   }
 
+  /* ---------- DITHER RESOLVE (headshots hero portrait) ----------
+     The hero portrait is printed as a halftone dot field on canvas
+     over the real photo. The cursor (or a tap) burns the dots away
+     in a soft radius and the finished, retouched photo shows
+     through. An intro sweep passes once when the hero arrives.
+     No-JS / reduced-motion: the plain <img> underneath stands. */
+  var dBox = document.querySelector("[data-dither]");
+  if (dBox && !RM) {
+    var dImg = dBox.querySelector("img");
+    var dState = null, dResizeT = null, dLastW = 0;
+    var easeIO = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+    var initDither = function () {
+      var W = dBox.clientWidth, H = dBox.clientHeight;
+      if (!W || !H || !dImg.naturalWidth) return;
+      dLastW = W;
+      var old = dBox.querySelector("canvas");
+      if (old) old.remove();
+      if (dState && dState.raf) cancelAnimationFrame(dState.raf);
+      /* sample the photo into a dot grid (cover-fit, like object-fit) */
+      var cell = Math.max(6, Math.round(W / 92));
+      var cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
+      var samp = document.createElement("canvas");
+      samp.width = cols; samp.height = rows;
+      var sctx = samp.getContext("2d");
+      var ir = dImg.naturalWidth / dImg.naturalHeight, br = W / H;
+      var sw, sh, sx, sy;
+      if (ir > br) { sh = dImg.naturalHeight; sw = sh * br; sx = (dImg.naturalWidth - sw) / 2; sy = 0; }
+      else { sw = dImg.naturalWidth; sh = sw / br; sx = 0; sy = (dImg.naturalHeight - sh) / 2; }
+      sctx.drawImage(dImg, sx, sy, sw, sh, 0, 0, cols, rows);
+      var px;
+      try { px = sctx.getImageData(0, 0, cols, rows).data; } catch (e) { return; }
+      /* pre-render the halftone layer once; frames just copy + punch */
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var layer = document.createElement("canvas");
+      layer.width = W * dpr; layer.height = H * dpr;
+      var lctx = layer.getContext("2d");
+      lctx.scale(dpr, dpr);
+      lctx.fillStyle = "#f6f1e6";
+      lctx.fillRect(0, 0, W, H);
+      lctx.fillStyle = "#16140f";
+      for (var gy = 0; gy < rows; gy++) {
+        for (var gx = 0; gx < cols; gx++) {
+          var i = (gy * cols + gx) * 4;
+          var lum = (px[i] * 0.2126 + px[i + 1] * 0.7152 + px[i + 2] * 0.0722) / 255;
+          var r = (1 - lum) * cell * 0.60;
+          if (r < 0.35) continue;
+          lctx.beginPath();
+          lctx.arc(gx * cell + cell / 2, gy * cell + cell / 2, r, 0, Math.PI * 2);
+          lctx.fill();
+        }
+      }
+      var canvas = document.createElement("canvas");
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      canvas.setAttribute("aria-hidden", "true");
+      dBox.appendChild(canvas);
+      var ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      var st = dState = {
+        raf: null, visible: false, started: false, introStart: 0,
+        tx: -9999, ty: -9999, cx: -9999, cy: -9999, has: false,
+        revealR: 0, revealTarget: 0
+      };
+      var RBASE = Math.max(W, H) * 0.30;
+      var punch = function (x, y, r) {
+        if (r <= 1) return;
+        var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, "rgba(0,0,0,1)");
+        g.addColorStop(0.7, "rgba(0,0,0,1)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      };
+      var frame = function (ts) {
+        if (!st.visible) { st.raf = null; return; }
+        st.cx = st.has ? lerp(st.cx, st.tx, 0.32) : st.tx;
+        st.cy = st.has ? lerp(st.cy, st.ty, 0.32) : st.ty;
+        st.revealR = lerp(st.revealR, st.revealTarget, 0.09);
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.drawImage(layer, 0, 0, W, H);
+        ctx.globalCompositeOperation = "destination-out";
+        if (st.started) {
+          var t = (ts - st.introStart) / 1900;
+          if (t < 1) {
+            var ix = -RBASE + (W + RBASE * 2) * easeIO(clamp(t, 0, 1));
+            punch(ix, H * 0.40, RBASE * (0.55 + 0.45 * Math.sin(t * Math.PI)));
+          }
+        }
+        if (st.has) punch(st.cx, st.cy, RBASE);
+        if (st.revealR > 1) punch(W / 2, H / 2, st.revealR);
+        ctx.globalCompositeOperation = "source-over";
+        st.raf = requestAnimationFrame(frame);
+      };
+      var kickD = function () { if (!st.raf && st.visible) st.raf = requestAnimationFrame(frame); };
+      onIO(dBox, function (vis) {
+        st.visible = vis;
+        if (vis) {
+          if (!st.started) { st.started = true; st.introStart = performance.now(); }
+          kickD();
+        }
+      }, { threshold: 0.3 });
+      dBox.addEventListener("pointermove", function (ev) {
+        var r = dBox.getBoundingClientRect();
+        st.tx = ev.clientX - r.left; st.ty = ev.clientY - r.top;
+        if (!st.has) { st.cx = st.tx; st.cy = st.ty; }
+        st.has = true;
+        kickD();
+      });
+      dBox.addEventListener("pointerleave", function () { st.has = false; });
+      dBox.addEventListener("click", function () {
+        st.revealTarget = st.revealTarget > 0 ? 0 : Math.max(W, H) * 0.78;
+        kickD();
+      });
+      /* first paint: dots even before the loop starts */
+      ctx.drawImage(layer, 0, 0, W, H);
+    };
+    if (dImg.complete && dImg.naturalWidth) initDither();
+    else dImg.addEventListener("load", initDither);
+    window.addEventListener("resize", function () {
+      clearTimeout(dResizeT);
+      dResizeT = setTimeout(function () {
+        if (dBox.clientWidth && Math.abs(dBox.clientWidth - dLastW) > 24) initDither();
+      }, 260);
+    });
+  }
+
+  /* ---------- VIDEO RIBBON (weddings hero film strip) ----------
+     CSS runs the drift; JS adds a scroll-velocity skew so the
+     strip leans as the page moves, then settles. */
+  var ribbon = document.querySelector(".ribbon");
+  if (ribbon && !RM) {
+    var rVel = 0, rLastY = window.scrollY, rBusy = false;
+    var rUpd = function () {
+      rVel *= 0.88;
+      ribbon.style.setProperty("--rskew", clamp(rVel, -4.5, 4.5).toFixed(2) + "deg");
+      if (Math.abs(rVel) > 0.03) requestAnimationFrame(rUpd);
+      else { ribbon.style.setProperty("--rskew", "0deg"); rBusy = false; }
+    };
+    window.addEventListener("scroll", function () {
+      var dy = window.scrollY - rLastY; rLastY = window.scrollY;
+      rVel = clamp(rVel + dy * 0.014, -4.5, 4.5);
+      if (!rBusy) { rBusy = true; requestAnimationFrame(rUpd); }
+    }, { passive: true });
+  }
+
+  /* ==========================================================
+     SECTION DYNAMICS — one named effect per remaining section.
+     Same discipline as the heroes: no-JS leaves finished
+     content, reduced motion gets static states, cursor
+     effects degrade to idle motion or nothing on touch.
+     ========================================================== */
+
+  /* ---------- BRUSH STROKE (index wedge + weddings pricing) ----------
+     An accent stroke draws itself under the headline when the
+     section arrives. Reduced motion: CSS shows it fully drawn. */
+  var brushLines = document.querySelectorAll(".brushline");
+  if (brushLines.length && !RM) {
+    brushLines.forEach(function (b) {
+      onIO(b, function (vis) { if (vis) b.classList.add("drawn"); }, { threshold: 0.4 });
+    });
+  }
+
+  /* ---------- 3D BEND (index how-it-works steps) ----------
+     The step row flexes like a sheet of paper: each card tilts
+     by its distance from the viewport centre as you scroll. */
+  var bendSteps = document.querySelectorAll(".steps.bend .step");
+  if (bendSteps.length && !RM) {
+    var bendTick = false;
+    var bendUpdate = function () {
+      bendTick = false;
+      var mid = window.innerHeight / 2;
+      bendSteps.forEach(function (s) {
+        var r = s.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > window.innerHeight + 80) return;
+        var off = clamp((r.top + r.height / 2 - mid) / window.innerHeight, -1, 1);
+        s.style.transform = "rotateX(" + (off * -5.5).toFixed(2) + "deg)";
+      });
+    };
+    window.addEventListener("scroll", function () {
+      if (!bendTick) { bendTick = true; requestAnimationFrame(bendUpdate); }
+    }, { passive: true });
+    bendUpdate();
+  }
+
+  /* ---------- HEAT MAP (index FAQ dot field) ----------
+     A dot grid behind the questions warms up — dots swell and
+     take the accent colour — wherever the pointer passes. On
+     touch there is no pointer, so a slow ember drifts across
+     the field instead. Dots sit behind the copy, kept faint. */
+  var heatCanvas = document.querySelector(".heatmap");
+  if (heatCanvas && !RM) {
+    var hCtx = heatCanvas.getContext("2d");
+    var hDots = [], hW = 0, hH = 0, hVis = false, hRun = false;
+    var hPx = -9999, hPy = -9999, hHas = false;
+    var heatSection = heatCanvas.parentElement;
+    var buildHeat = function () {
+      var r = heatSection.getBoundingClientRect();
+      hW = Math.round(r.width); hH = Math.round(r.height);
+      if (!hW || !hH) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      heatCanvas.width = hW * dpr; heatCanvas.height = hH * dpr;
+      hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      hDots = [];
+      var gap = 26;
+      for (var y = gap / 2; y < hH; y += gap) {
+        for (var x = gap / 2; x < hW; x += gap) {
+          hDots.push({ x: x, y: y, heat: 0 });
+        }
+      }
+    };
+    var heatFrame = function (ts) {
+      if (!hVis) { hRun = false; return; }
+      hCtx.clearRect(0, 0, hW, hH);
+      var ex = hHas ? hPx : (Math.sin(ts / 5200) * 0.5 + 0.5) * hW;
+      var ey = hHas ? hPy : (Math.sin(ts / 7300 + 1.3) * 0.5 + 0.5) * hH;
+      var R = 150;
+      for (var i = 0; i < hDots.length; i++) {
+        var d = hDots[i];
+        var dx = d.x - ex, dy = d.y - ey;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        var target = dist < R ? (1 - dist / R) : 0;
+        d.heat = lerp(d.heat, target, 0.12);
+        var rad = 1.15 + d.heat * 2.6;
+        hCtx.beginPath();
+        hCtx.arc(d.x, d.y, rad, 0, Math.PI * 2);
+        if (d.heat > 0.03) {
+          hCtx.fillStyle = "rgba(255,166,0," + (0.10 + d.heat * 0.5).toFixed(3) + ")";
+        } else {
+          hCtx.fillStyle = "rgba(22,20,15,0.07)";
+        }
+        hCtx.fill();
+      }
+      requestAnimationFrame(heatFrame);
+    };
+    var kickHeat = function () { if (hVis && !hRun) { hRun = true; requestAnimationFrame(heatFrame); } };
+    buildHeat();
+    onIO(heatSection, function (vis) { hVis = vis; if (vis) kickHeat(); }, { threshold: 0.02 });
+    heatSection.addEventListener("pointermove", function (ev) {
+      var r = heatSection.getBoundingClientRect();
+      hPx = ev.clientX - r.left; hPy = ev.clientY - r.top; hHas = true;
+      kickHeat();
+    });
+    heatSection.addEventListener("pointerleave", function () { hHas = false; });
+    var heatResizeT = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(heatResizeT);
+      heatResizeT = setTimeout(buildHeat, 260);
+    });
+  }
+
+  /* ---------- VENOM BUTTON (index final CTA) ----------
+     The primary button leans toward a nearby cursor and grows
+     a thin tendril that reaches for it; out of range, it rests.
+     Fine pointers only; touch and reduced motion get the plain
+     button. */
+  var venomBtn = document.querySelector("[data-venom]");
+  if (venomBtn && !RM && FINE) {
+    var tendril = venomBtn.querySelector(".tendril");
+    var venomSect = venomBtn.closest("section") || venomBtn.parentElement;
+    var vTx = 0, vTy = 0, vCx = 0, vCy = 0, vActive = false, vRaf = null;
+    var venomFrame = function () {
+      vCx = lerp(vCx, vTx, 0.16); vCy = lerp(vCy, vTy, 0.16);
+      venomBtn.style.transform = "translate(" + vCx.toFixed(1) + "px," + vCy.toFixed(1) + "px)";
+      if (Math.abs(vTx - vCx) > 0.2 || Math.abs(vTy - vCy) > 0.2 || vActive) {
+        vRaf = requestAnimationFrame(venomFrame);
+      } else { vRaf = null; venomBtn.style.transform = ""; }
+    };
+    var kickVenom = function () { if (!vRaf) vRaf = requestAnimationFrame(venomFrame); };
+    venomSect.addEventListener("pointermove", function (ev) {
+      var r = venomBtn.getBoundingClientRect();
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var dx = ev.clientX - cx, dy = ev.clientY - cy;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var reach = 170;
+      if (dist < reach && dist > 1) {
+        vActive = true;
+        var pull = (1 - dist / reach) * 11;
+        vTx = dx / dist * pull; vTy = dy / dist * pull;
+        if (tendril) {
+          var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+          var len = clamp(dist - r.width / 2 + 14, 0, 130);
+          tendril.style.width = len.toFixed(0) + "px";
+          tendril.style.transform = "rotate(" + ang.toFixed(1) + "deg)";
+          tendril.style.opacity = dist > r.width / 2 - 6 ? "0.85" : "0";
+        }
+      } else {
+        vActive = false; vTx = 0; vTy = 0;
+        if (tendril) { tendril.style.opacity = "0"; tendril.style.width = "0px"; }
+      }
+      kickVenom();
+    });
+    venomSect.addEventListener("pointerleave", function () {
+      vActive = false; vTx = 0; vTy = 0;
+      if (tendril) { tendril.style.opacity = "0"; tendril.style.width = "0px"; }
+      kickVenom();
+    });
+  }
+
+  /* ---------- ASCII REVEAL (headshots steps) ----------
+     The section's background is a field of tiny characters —
+     contact-sheet glyphs — that only come into focus inside a
+     lens around the cursor. Touch: the faint base field alone. */
+  var asciiField = document.querySelector(".ascii-field");
+  if (asciiField) {
+    var aBase = asciiField.querySelector(".ascii-base");
+    var aReveal = asciiField.querySelector(".ascii-reveal");
+    var glyphs = "FMK·•+×◦✳*";
+    var buildAscii = function () {
+      var w = asciiField.clientWidth, h = asciiField.clientHeight;
+      if (!w || !h || !aBase) return;
+      var cols = Math.ceil(w / 11), rows = Math.ceil(h / 19);
+      var out = "";
+      for (var y = 0; y < rows; y++) {
+        for (var x = 0; x < cols; x++) {
+          var n = Math.random();
+          out += n < 0.62 ? " " : glyphs.charAt(Math.floor(Math.random() * glyphs.length));
+        }
+        out += "\n";
+      }
+      aBase.textContent = out;
+      if (aReveal && !RM) aReveal.textContent = out;
+    };
+    buildAscii();
+    var asciiResizeT = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(asciiResizeT);
+      asciiResizeT = setTimeout(buildAscii, 260);
+    });
+    if (aReveal && !RM) {
+      var asciiSect = asciiField.parentElement;
+      asciiSect.addEventListener("pointermove", function (ev) {
+        var r = asciiField.getBoundingClientRect();
+        asciiField.style.setProperty("--mx", (ev.clientX - r.left).toFixed(0) + "px");
+        asciiField.style.setProperty("--my", (ev.clientY - r.top).toFixed(0) + "px");
+      });
+      asciiSect.addEventListener("pointerleave", function () {
+        asciiField.style.setProperty("--mx", "-999px");
+        asciiField.style.setProperty("--my", "-999px");
+      });
+    }
+  }
+
+  /* ---------- CURSOR SPOTLIGHT (headshots pricing table) ----------
+     A soft accent light follows the cursor across the published
+     card — behind a translucent overlay, so the numbers are
+     never touched. Pages whose pricing already has a signature
+     effect (the homepage exploded view) are skipped. */
+  var spotTable = document.querySelector(".price-table");
+  if (spotTable && !document.querySelector(".explode-stage")) {
+    var spot = document.createElement("div");
+    spot.className = "spot";
+    spot.setAttribute("aria-hidden", "true");
+    spotTable.appendChild(spot);
+    spotTable.addEventListener("pointermove", function (ev) {
+      var r = spotTable.getBoundingClientRect();
+      spot.style.setProperty("--mx", (ev.clientX - r.left).toFixed(0) + "px");
+      spot.style.setProperty("--my", (ev.clientY - r.top).toFixed(0) + "px");
+      spot.style.opacity = "1";
+    });
+    spotTable.addEventListener("pointerleave", function () { spot.style.opacity = "0"; });
+  }
+
+  /* ---------- GALAXY HOVER REVEAL (headshots final CTA) ----------
+     A finished photo hides inside the closing section; a lens
+     follows the cursor and reveals it. On touch, the lens makes
+     one slow pass when the section first arrives, then rests. */
+  var galaxySect = document.querySelector(".has-galaxy");
+  if (galaxySect && !RM) {
+    var galaxy = galaxySect.querySelector(".galaxy");
+    var maskOK = false;
+    try {
+      maskOK = CSS.supports("-webkit-mask-image", "radial-gradient(circle,#000,transparent)") ||
+               CSS.supports("mask-image", "radial-gradient(circle,#000,transparent)");
+    } catch (e) { maskOK = false; }
+    if (galaxy && maskOK) {
+      galaxy.classList.add("on");
+      var gTx = -999, gTy = -999, gCx = -999, gCy = -999, gRaf = null, gSweep = null;
+      var setLens = function (x, y) {
+        galaxy.style.setProperty("--mx", x.toFixed(0) + "px");
+        galaxy.style.setProperty("--my", y.toFixed(0) + "px");
+      };
+      var gFrame = function () {
+        gCx = lerp(gCx, gTx, 0.14); gCy = lerp(gCy, gTy, 0.14);
+        setLens(gCx, gCy);
+        if (Math.abs(gTx - gCx) > 0.4 || Math.abs(gTy - gCy) > 0.4) {
+          gRaf = requestAnimationFrame(gFrame);
+        } else { gRaf = null; }
+      };
+      var kickGalaxy = function () { if (!gRaf) gRaf = requestAnimationFrame(gFrame); };
+      var gFade = null;
+      var fadeLensOut = function () {
+        if (gFade) return;
+        var t0 = null;
+        var step = function (ts) {
+          if (!t0) t0 = ts;
+          var t = (ts - t0) / 550;
+          if (t >= 1) {
+            gFade = null;
+            gTx = -999; gTy = -999; gCx = -999; gCy = -999;
+            setLens(-999, -999);
+            galaxy.style.setProperty("--mr", "190px");
+            return;
+          }
+          galaxy.style.setProperty("--mr", (190 * (1 - t)).toFixed(0) + "px");
+          gFade = requestAnimationFrame(step);
+        };
+        gFade = requestAnimationFrame(step);
+      };
+      galaxySect.addEventListener("pointermove", function (ev) {
+        if (gFade) { cancelAnimationFrame(gFade); gFade = null; galaxy.style.setProperty("--mr", "190px"); }
+        if (gSweep) { cancelAnimationFrame(gSweep); gSweep = null; }
+        var r = galaxySect.getBoundingClientRect();
+        if (gCx < -100) { gCx = ev.clientX - r.left; gCy = ev.clientY - r.top; }
+        gTx = ev.clientX - r.left; gTy = ev.clientY - r.top;
+        kickGalaxy();
+      });
+      galaxySect.addEventListener("pointerleave", function () {
+        fadeLensOut();
+      });
+      onIO(galaxySect, function (vis) {
+        if (!vis || FINE || gSweep) return;
+        var r = galaxySect.getBoundingClientRect();
+        var t0 = null;
+        var sweep = function (ts) {
+          if (!t0) t0 = ts;
+          var t = (ts - t0) / 2300;
+          if (t >= 1) { gSweep = null; fadeLensOut(); return; }
+          var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          gTx = r.width * (0.14 + 0.72 * e); gTy = r.height * 0.52;
+          if (gCx < -100) { gCx = gTx; gCy = gTy; }
+          kickGalaxy();
+          gSweep = requestAnimationFrame(sweep);
+        };
+        gSweep = requestAnimationFrame(sweep);
+      }, { threshold: 0.35 });
+    }
+  }
+
+  /* ---------- SEASON SWAP (weddings gallery) ----------
+     Tap a photograph and its finish changes — warm, mono,
+     golden — the way the same frame comes back from the lab in
+     different grades. The photograph itself never changes, and
+     the resting state is always the original. */
+  var swapFigs = document.querySelectorAll(".gallery-grid figure");
+  if (swapFigs.length) {
+    swapFigs.forEach(function (fig) {
+      fig.setAttribute("tabindex", "0");
+      fig.setAttribute("role", "button");
+      var img = fig.querySelector("img");
+      fig.setAttribute("aria-label", (img ? img.getAttribute("alt") : "Photograph") + " — activate to change the finish");
+      fig.setAttribute("data-grade", "0");
+      var cycle = function () {
+        var g = (parseInt(fig.getAttribute("data-grade"), 10) + 1) % 4;
+        fig.setAttribute("data-grade", String(g));
+      };
+      fig.addEventListener("click", cycle);
+      fig.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") { cycle(); ev.preventDefault(); }
+      });
+    });
+  }
+
+  /* ---------- HALFTONE HOVER (weddings final CTA) ----------
+     A field of print dots behind the closing headline; the
+     cursor pushes them aside and they spring home. On touch,
+     a slow wave keeps the field breathing. */
+  var halfCanvas = document.querySelector(".halftone");
+  if (halfCanvas && !RM) {
+    var fCtx = halfCanvas.getContext("2d");
+    var fDots = [], fW = 0, fH = 0, fVis = false, fRun = false;
+    var fPx = -9999, fPy = -9999, fHas = false;
+    var halfSect = halfCanvas.parentElement;
+    var buildHalf = function () {
+      var r = halfSect.getBoundingClientRect();
+      fW = Math.round(r.width); fH = Math.round(r.height);
+      if (!fW || !fH) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      halfCanvas.width = fW * dpr; halfCanvas.height = fH * dpr;
+      fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fDots = [];
+      var gap = 24;
+      for (var y = gap / 2; y < fH; y += gap) {
+        for (var x = gap / 2; x < fW; x += gap) {
+          fDots.push({ hx: x, hy: y, ox: 0, oy: 0, vx: 0, vy: 0, ph: Math.random() * Math.PI * 2 });
+        }
+      }
+    };
+    var halfFrame = function (ts) {
+      if (!fVis) { fRun = false; return; }
+      fCtx.clearRect(0, 0, fW, fH);
+      var R = 110;
+      for (var i = 0; i < fDots.length; i++) {
+        var d = fDots[i];
+        var px = d.hx + d.ox, py = d.hy + d.oy;
+        if (fHas) {
+          var dx = px - fPx, dy = py - fPy;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < R && dist > 0.01) {
+            var f = (1 - dist / R) * 2.4;
+            d.vx += dx / dist * f; d.vy += dy / dist * f;
+          }
+        } else {
+          d.vx += Math.sin(ts / 1600 + d.ph) * 0.012;
+          d.vy += Math.cos(ts / 1900 + d.ph) * 0.012;
+        }
+        d.vx += (0 - d.ox) * 0.045; d.vy += (0 - d.oy) * 0.045;
+        d.vx *= 0.86; d.vy *= 0.86;
+        d.ox += d.vx; d.oy += d.vy;
+        var mag = Math.min(Math.sqrt(d.ox * d.ox + d.oy * d.oy), 26);
+        fCtx.beginPath();
+        fCtx.arc(d.hx + d.ox, d.hy + d.oy, 1.5 + mag * 0.055, 0, Math.PI * 2);
+        fCtx.fillStyle = mag > 7 ? "rgba(255,166,0,0.5)" : "rgba(22,20,15,0.16)";
+        fCtx.fill();
+      }
+      requestAnimationFrame(halfFrame);
+    };
+    var kickHalf = function () { if (fVis && !fRun) { fRun = true; requestAnimationFrame(halfFrame); } };
+    buildHalf();
+    onIO(halfSect, function (vis) { fVis = vis; if (vis) kickHalf(); }, { threshold: 0.02 });
+    halfSect.addEventListener("pointermove", function (ev) {
+      var r = halfSect.getBoundingClientRect();
+      fPx = ev.clientX - r.left; fPy = ev.clientY - r.top; fHas = true;
+      kickHalf();
+    });
+    halfSect.addEventListener("pointerleave", function () { fHas = false; });
+    var halfResizeT = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(halfResizeT);
+      halfResizeT = setTimeout(buildHalf, 260);
+    });
+  }
+
   /* ---------- footer year ---------- */
   var yr = document.querySelector("[data-year]");
   if (yr) yr.textContent = String(new Date().getFullYear());
