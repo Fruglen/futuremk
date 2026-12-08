@@ -76,6 +76,8 @@
   "ev-x6": {"uuid":"4edb5a83-e06c-4089-b4c2-c5b51f6f7ceb","src":"l2560","out":[2400,1598]},
   "hs-retouched": {"uuid":"bece0ea0-f75d-4c93-acf8-b4e683926622","src":"orig","crop":[0,0.0885,1,0.8787],"out":[1348,1600]},
   "face-1": {"uuid":"bece0ea0-f75d-4c93-acf8-b4e683926622","src":"orig","crop":[0.0294,0.0828,0.6003,0.4633],"out":[1598,1600]},
+  "face-5": {"uuid":"82c01e22-0df6-4f14-89d5-3dfabaa2424d","src":"orig","crop":[0.3995,0.0441,0.6192,0.1902],"out":[1200,1200]},
+  "face-6": {"uuid":"e99977ff-233e-428f-840a-5cda221024a7","src":"orig","crop":[0.4189,0.1617,0.5999,0.282],"out":[1120,1120]},
   "face-2": {"uuid":"b9fbee77-d3fa-4cee-a524-a01a33db7baf","src":"orig","crop":[0.0347,0.0228,0.9376,0.5307],"out":[1600,1600]},
   "pt-child-cameroon": {"uuid":"8efe8a7b-069a-44db-8fff-072f7ee55613","src":"orig","crop":[0,0.007,1,0.9838],"out":[1280,1600]},
   "pt-senior": {"uuid":"af0d62a0-5bc9-4077-93ee-7053107f991c","src":"orig","crop":[0,0.0191,1,0.9218],"out":[1279,1600]},
