@@ -118,8 +118,12 @@ export default function Halftone({ src, alt }: { src: string; alt: string }) {
       mx = e.clientX - r.left;
       my = e.clientY - r.top;
     };
-    const onLeave = () => {
-      mx = my = -9999;
+    let leaveT = 0;
+    const onLeave = (e: PointerEvent) => {
+      window.clearTimeout(leaveT);
+      // a finger lifts right away, so let the ripple linger on phones
+      if (e.pointerType === "touch") leaveT = window.setTimeout(() => (mx = my = -9999), 1400);
+      else mx = my = -9999;
     };
 
     img.onload = () => {
@@ -137,6 +141,7 @@ export default function Halftone({ src, alt }: { src: string; alt: string }) {
     };
     const parent = c.parentElement!;
     parent.addEventListener("pointermove", onMove);
+    parent.addEventListener("pointerdown", onMove);
     parent.addEventListener("pointerleave", onLeave);
     const ro = new ResizeObserver(() => img.complete && img.naturalWidth && build());
     ro.observe(c);
@@ -145,7 +150,9 @@ export default function Halftone({ src, alt }: { src: string; alt: string }) {
       io.disconnect();
       ro.disconnect();
       parent.removeEventListener("pointermove", onMove);
+      parent.removeEventListener("pointerdown", onMove);
       parent.removeEventListener("pointerleave", onLeave);
+      window.clearTimeout(leaveT);
     };
   }, [src]);
 

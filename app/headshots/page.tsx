@@ -49,7 +49,7 @@ export default function Headshots() {
               </a>
             </div>
             <p className="hero-hint">
-              <span className="dot" aria-hidden="true" /> Move your cursor through the portrait
+              <span className="dot" aria-hidden="true" /> <span className="hint-mouse">Move your cursor through the portrait</span><span className="hint-touch">Tap or drag across the portrait</span>
             </p>
           </div>
         </div>

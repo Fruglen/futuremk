@@ -35,7 +35,7 @@ export default function Book() {
             </a>
           </div>
           <p className="hero-hint" style={{ marginTop: 18 }}>
-            <span className="dot" aria-hidden="true" /> Run your cursor through the dots
+            <span className="dot" aria-hidden="true" /> <span className="hint-mouse">Run your cursor through the dots</span><span className="hint-touch">Tap or drag across the dots</span>
           </p>
         </div>
       </section>

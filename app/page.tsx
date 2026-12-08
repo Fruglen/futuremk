@@ -1,11 +1,20 @@
 import Link from "next/link";
-import BeforeAfter from "@/components/heroes/BeforeAfter";
+import HeroSlides, { type HeroSlide } from "@/components/heroes/HeroSlides";
 import Lines from "@/components/Lines";
 import Photo, { photoSize } from "@/components/Photo";
 import TeamCalc from "@/components/TeamCalc";
 import Accordion from "@/components/Accordion";
 import Arrow from "@/components/Arrow";
 import { STUDIO } from "@/lib/site";
+
+const HERO_SLIDES: HeroSlide[] = [
+  { photo: "hs-pink-suit", alt: "Man in a red blazer holding a football outdoors", label: "Headshots", href: "/headshots" },
+  { photo: "ev-leo", alt: "Man in a white suit at a birthday celebration with silver balloons", label: "Events", href: "/events" },
+  { photo: "wd-city-couple", alt: "Couple in matching black and orange traditional wedding attire", label: "Weddings", href: "/weddings" },
+  { photo: "pt-arlette", alt: "Woman in a black tulle gown seated against a gold studio backdrop", label: "Portraits", href: "/portraits" },
+  { photo: "ct-night", alt: "Woman in a black gown on a rooftop above the city at night", label: "Brand content", href: "/events#content" },
+  { photo: "pt-lilac", alt: "Graduate in a lilac dress seated in a cream studio set", label: "Graduation", href: "/portraits" },
+];
 
 
 export default function Home() {
@@ -29,16 +38,14 @@ export default function Home() {
             </div>
           </div>
           <div className="home-ba" data-reveal style={{ ["--i" as string]: 2 }}>
-            <BeforeAfter
+            <HeroSlides
               before="/img/hs-edited.jpg"
               after="/img/hs-retouched.jpg"
-              alt="Corporate headshot of a man in a navy suit and burgundy tie"
+              baAlt="Corporate headshot of a man in a navy suit and burgundy tie"
               w={photoSize("hs-edited")[0]}
               h={photoSize("hs-edited")[1]}
+              slides={HERO_SLIDES}
             />
-            <p className="hero-hint">
-              <span className="dot" aria-hidden="true" /> Drag to compare the edited frame with the retouched one
-            </p>
           </div>
         </div>
       </section>

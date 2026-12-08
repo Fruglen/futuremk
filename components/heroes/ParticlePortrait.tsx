@@ -170,8 +170,15 @@ export default function ParticlePortrait({ src, alt }: { src: string; alt: strin
         tRotY = nx * 0.22;
         tRotX = -ny * 0.12;
       };
-      const onLeave = () => uniforms.uMouse.value.set(9, 9, 0);
+      let leaveT = 0;
+      const onLeave = (e: PointerEvent) => {
+        window.clearTimeout(leaveT);
+        // on a phone the finger lifts right away, so let the scatter linger
+        if (e.pointerType === "touch") leaveT = window.setTimeout(() => uniforms.uMouse.value.set(9, 9, 0), 1400);
+        else uniforms.uMouse.value.set(9, 9, 0);
+      };
       window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerdown", onMove);
       el.addEventListener("pointerleave", onLeave);
 
       let visible = true;
@@ -201,6 +208,8 @@ export default function ParticlePortrait({ src, alt }: { src: string; alt: strin
         ro.disconnect();
         io.disconnect();
         window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerdown", onMove);
+        window.clearTimeout(leaveT);
         el.removeEventListener("pointerleave", onLeave);
         geo.dispose();
         mat.dispose();
