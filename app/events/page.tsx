@@ -160,10 +160,16 @@ export default function Events() {
             {[
               ["ev-sorority", "Sorority members posed on a staircase making their hand sign"],
               ["ev-leo", "Guest of honor in a white suit beside his fortieth birthday balloons"],
-              ["ev-red-dress", "Graduate in a red dress at her graduation party"],
-              ["ev-dancefloor", "Packed dance floor seen from above at a Valentine's party"],
+              ["ev-red-dress", "Woman in a red gown celebrating with her guests"],
+              ["ev-dancefloor", "Guests filling the room at a Valentine's party"],
               ["ev-wine", "Couple at a traditional wine carrying ceremony"],
               ["ev-mocha", "Mothers' group in pink at their holiday dinner"],
+              ["ev-x1", "Parents-to-be at their baby shower among gold and green balloons"],
+              ["ev-x2", "Surprise proposal set against a wall of red roses"],
+              ["ev-x3", "Guests posing at a red rose heart wall"],
+              ["ev-x4", "Three guests in evening gowns"],
+              ["ev-x5", "Friends celebrating together at a birthday dinner"],
+              ["ev-x6", "Guests in green posing by the Christmas tree at a holiday party"],
             ].map(([n, a]) => (
               <figure key={n} className="ph zoom" data-reveal>
                 <Photo name={n} alt={a} sizes="(max-width: 800px) 100vw, 55vw" />

@@ -74,7 +74,7 @@ export default function Portraits() {
           <div className="types" data-stagger>
             {[
               ["Maternity", "pt-pink-maternity", "Expectant mother in a pink tulle gown"],
-              ["Family", "pt-family-green", "Family of five in emerald velvet on a white sofa"],
+              ["Family", "pt-family-green", "Couple in emerald velvet, studio portrait"],
               ["Graduation", "pt-grad-skyline", "Graduate in cap and gown with the city skyline behind"],
               ["Birthdays", "pt-cake", "Woman celebrating her birthday with a cake"],
               ["Kids and babies", "pt-one-year", "One-year-old at a cake smash in red sneakers"],
@@ -101,12 +101,18 @@ export default function Portraits() {
           </div>
           <div className="edit-grid">
             {[
-              ["pt-golden", "Woman in a floral dress backlit by golden hour sun"],
+              ["pt-golden", "Woman backlit by golden hour sun"],
               ["pt-grad-rings", "Graduate framed by a tunnel of steel rings"],
               ["pt-daisy", "Young woman in glasses resting her chin on her hand by the water"],
               ["pt-family-trad", "Couple in Cameroonian toghu attire, studio portrait"],
               ["pt-ranch", "Maternity portrait in a cowboy hat along a white ranch fence"],
               ["pt-senior", "Graduate in pink holding her hands to her face"],
+              ["pt-x1", "Expectant couple, studio maternity portrait"],
+              ["pt-x2", "Birthday portrait under an arch of flowers"],
+              ["pt-x3", "Maternity portrait in a bright white studio"],
+              ["pt-x4", "Couple in traditional attire on a warm studio backdrop"],
+              ["pt-x5", "Maternity portrait in denim on a white set"],
+              ["pt-x6", "Woman in a white suit reclining on stone steps"],
             ].map(([n, a]) => (
               <figure key={n} className="ph zoom" data-reveal>
                 <Photo name={n} alt={a} sizes="(max-width: 800px) 100vw, 55vw" />

@@ -51,3 +51,14 @@ If FormSubmit comes back online, its first message to info@futuremk.com asks Gle
 
 ## Push status
 The commit is on local `main` in `~/workspace/futuremk-claude-build`, but `git push origin main` failed from this session: there are no GitHub credentials on this machine (no `gh` login, no credential helper), so GitHub refused the push. Per the brief, Muse handles the push. Run the GitHub snapshot sync from `~/workspace/futuremk-claude-build` (same path set as the last sync, text files only; the photos are base64 under `assets-src/`), or run `git push origin main` from any machine with access to Fruglen/futuremk. Vercel then deploys futuremk.com automatically.
+
+## Photo update (Dec 8, 2026)
+
+Every photo now comes from Glen's own Picflow galleries (glenfru.picflow.com, public galleries only), at full quality.
+
+- **How it works:** `lib/photo-manifest.json` lists each site photo with its Picflow asset, an optional crop box and the output size. `scripts/fetch-photos.mjs` runs before every build (after `decode-assets.mjs`), downloads each photo from Picflow's CDN, crops and resizes it with sharp, and writes it to `public/img/`. If any download fails the build stops, so the last good deployment stays live.
+- **Broken photos replaced (31):** each slot now shows a real photo from the matching gallery; alt text updated where the photo changed.
+- **Low-res copies upgraded (33):** the site's 1800px and Instagram-sized copies were matched to their originals and replaced at 2400px (or 1600px for cropped headshots), keeping the same framing.
+- **Kept as they were (6):** face-4, face-5, face-6, pt-red-cake, wd-kiss and wd-navy are not in any public gallery, so the existing files stay.
+- **Added (18):** six more photos in each "From the galleries" grid on Weddings, Portraits and Events, using the grid's existing six-item rhythm.
+- New picks avoid photos where a young child's face is clearly identifiable.

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 const HERO = ["/img/wd-terence.jpg", "/img/wd-trad-couple.jpg", "/img/wd-heart-kiss.jpg", "/img/wd-engagement-red.jpg"];
 const HERO_ALTS = [
   "Bride and groom face to face, outdoor wedding portrait",
-  "Couple in matching traditional attire at their traditional marriage",
+  "Couple in matching red and black traditional attire",
   "Couple embracing in front of a white rose heart at their engagement party",
   "Engaged couple in gold and burgundy in front of a wall of red roses",
 ];
@@ -123,12 +123,18 @@ export default function Weddings() {
           </div>
           <div className="edit-grid">
             {[
-              ["wd-trad-couple", "Couple in matching traditional attire, seated together"],
+              ["wd-trad-couple", "Couple in matching red and black traditional attire"],
               ["wd-groomsmen", "Groom and groomsmen in lavender agbada and sunglasses"],
-              ["wd-city-couple", "Couple in black and gold traditional wear against a city skyline at night"],
+              ["wd-city-couple", "Couple in black and red traditional wear, holding each other close"],
               ["wd-heart", "Surprise proposal in front of a white rose heart and neon sign"],
               ["wd-lambe", "Bride and groom in traditional dress at their traditional marriage"],
               ["wd-fairy", "Reception table set with woven chargers and gold cutlery"],
+              ["wd-x1", "Couple in front of a wall of red flowers"],
+              ["wd-x2", "Couple in traditional attire sharing a close moment"],
+              ["wd-x3", "Bride and groom dancing at their reception"],
+              ["wd-x4", "Couple with their wedding party in black and red"],
+              ["wd-x5", "Surprise proposal on one knee before a white rose heart"],
+              ["wd-x6", "Engaged couple under an arch of red roses"],
             ].map(([n, a]) => (
               <figure key={n} className="ph zoom" data-reveal>
                 <Photo name={n} alt={a} sizes="(max-width: 800px) 100vw, 55vw" />

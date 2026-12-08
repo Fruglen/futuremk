@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/decode-assets.mjs",
+    "predev": "node scripts/decode-assets.mjs && node scripts/fetch-photos.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/decode-assets.mjs",
+    "prebuild": "node scripts/decode-assets.mjs && node scripts/fetch-photos.mjs",
     "build": "next build",
     "start": "next start"
   },
@@ -16,6 +16,7 @@
     "pg": "^8.16.3",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "sharp": "^0.34.5",
     "three": "^0.180.0"
   },
   "devDependencies": {

@@ -22,8 +22,8 @@ export default function ChristmasMinis() {
         <SnowSwap
           scenes={[
             { name: "xm-formal", alt: "Family of five in formal Christmas wear on a vintage sofa" },
-            { name: "xm-pajama-studio", alt: "Family of six in plaid pajamas between two Christmas trees" },
-            { name: "xm-pajama-rug", alt: "Family in red Christmas pajamas and Santa hats on a rug" },
+            { name: "xm-pajama-studio", alt: "Family of six in matching Christmas pajamas between two trees" },
+            { name: "xm-pajama-rug", alt: "Two women in matching Christmas pajamas between the trees" },
             { name: "xm-brothers", alt: "Three brothers in white tops between Christmas trees" },
           ]}
         />
@@ -108,10 +108,10 @@ export default function ChristmasMinis() {
           <div className="r">
             <div className="edit-grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
               <figure className="ph r-45" data-reveal style={{ gridColumn: "1" }}>
-                <Photo name="xm-kids-tree" alt="Three children in green velvet beside a white Christmas tree" sizes="(max-width: 900px) 50vw, 25vw" />
+                <Photo name="xm-kids-tree" alt="Couple in a silver gown and green velvet beside the Christmas tree" sizes="(max-width: 900px) 50vw, 25vw" />
               </figure>
               <figure className="ph r-45" data-reveal style={{ gridColumn: "2", marginTop: "18%" }}>
-                <Photo name="xm-pajama-stairs" alt="Family in red pajamas on a garland staircase" sizes="(max-width: 900px) 50vw, 25vw" />
+                <Photo name="xm-pajama-stairs" alt="Couple dressed up on a garland staircase" sizes="(max-width: 900px) 50vw, 25vw" />
               </figure>
             </div>
           </div>
@@ -123,7 +123,7 @@ export default function ChristmasMinis() {
           <div className="l">
             <Lines id="xm-faq" className="h2 sm" lines={["Mini session", "questions"]} />
             <figure className="ph r-45" data-reveal style={{ marginTop: 40, maxWidth: 380 }}>
-              <Photo name="xm-studio-eight" alt="Family of eight in matching Christmas pajamas in a green studio set" sizes="380px" />
+              <Photo name="xm-studio-eight" alt="Couple posing beside a lit Christmas tree" sizes="380px" />
             </figure>
           </div>
           <div className="r" data-reveal>
