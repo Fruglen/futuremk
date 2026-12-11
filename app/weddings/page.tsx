@@ -72,7 +72,7 @@ export default function Weddings() {
           <div className="offers" data-stagger>
             <article className="offer" data-reveal>
               <div className="ph">
-                <Photo name="wd-kiss" alt="Groom in purple agbada kissing the bride" sizes="(max-width: 800px) 100vw, 50vw" />
+                <Photo name="wd-kiss" alt="Bride and groom kiss at the altar" sizes="(max-width: 800px) 100vw, 50vw" />
               </div>
               <div className="offer-body">
                 <h3 className="h3">Wedding photography</h3>
@@ -91,7 +91,7 @@ export default function Weddings() {
             </article>
             <article className="offer" data-reveal>
               <div className="ph">
-                <Photo name="wd-navy" alt="Bride in lace kissing a groom in naval dress whites" sizes="(max-width: 800px) 100vw, 50vw" />
+                <Photo name="wd-navy" alt="Bride smiling at her groom in a burgundy jacket" sizes="(max-width: 800px) 100vw, 50vw" />
               </div>
               <div className="offer-body">
                 <h3 className="h3">Wedding film</h3>

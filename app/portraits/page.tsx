@@ -127,7 +127,7 @@ export default function Portraits() {
           <div className="l">
             <Lines id="pt-faq" className="h2 sm" lines={["Good to", "know."]} />
             <figure className="ph r-34" data-reveal style={{ marginTop: 40, maxWidth: 360 }}>
-              <Photo name="pt-red-cake" alt="Birthday portrait in red holding a cake with one candle" sizes="360px" />
+              <Photo name="pt-red-cake" alt="Birthday portrait on pink with a heart-shaped cake" sizes="360px" />
             </figure>
           </div>
           <div className="r" data-reveal>

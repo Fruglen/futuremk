@@ -143,7 +143,7 @@ export default function Home() {
               <Photo name="face-3" alt="Close portrait of a graduate covering her smile" sizes="(max-width: 900px) 50vw, 24vw" />
             </figure>
             <figure className="ph r-45">
-              <Photo name="face-4" alt="Birthday portrait in soft window light" sizes="(max-width: 900px) 50vw, 24vw" />
+              <Photo name="face-4" alt="Studio portrait of a young woman in a black satin dress" sizes="(max-width: 900px) 50vw, 24vw" />
             </figure>
           </div>
         </div>
