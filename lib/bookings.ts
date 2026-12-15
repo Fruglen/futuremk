@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { getService, isDateBookable, fmtDate, fmtTime, MINIS } from "@/lib/site";
+import { randomUUID } from "node:crypto";
+import { getService, isDateBookable, fmtDate, fmtTime, MINIS } from "./site";
 
 export type Booking = {
   service: string; // service id
@@ -65,67 +66,131 @@ export function validateBooking(input: unknown): Result<Booking> {
   return { ok: true, value: booking };
 }
 
-/* ---------------- storage ----------------
-   Postgres (Neon) when DATABASE_URL is set. Otherwise a JSONL file
-   (repo /data locally, /tmp on Vercel). Every booking is also written to the
-   server log as one JSON line, so nothing is lost even on ephemeral storage. */
+/* Production booking writes must commit to Postgres. File storage is for
+   single-process local development only; never fall back on a DB failure. */
+type Schedule = Pick<Booking, "service" | "date" | "time" | "hours">;
+type SaveResult = { id: string; store: "postgres" | "file" } | { conflict: string };
 
-async function withPg<T>(fn: (q: (sql: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>) => Promise<T>) {
-  const { Pool } = await import("pg");
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
-  try {
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS fmk_bookings (
-        id BIGSERIAL PRIMARY KEY,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-        service TEXT NOT NULL, date TEXT NOT NULL, time TEXT NOT NULL,
-        name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL,
-        location TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '',
-        email_status TEXT NOT NULL DEFAULT ''
-      )`);
-    await pool.query(`ALTER TABLE fmk_bookings ADD COLUMN IF NOT EXISTS details JSONB`);
-    return await fn((sql, params) => pool.query(sql, params as unknown[]) as unknown as Promise<{ rows: Record<string, unknown>[] }>);
-  } finally {
-    await pool.end();
+function bookingWindow(b: Schedule): [number, number] {
+  const day = Date.parse(b.date + "T00:00:00Z") / 60000;
+  const [hours, mins] = b.time.split(":").map(Number);
+  const start = day + hours * 60 + mins;
+  // Full-day services reserve the entire day. Legacy unknown durations
+  // are conservatively treated as a full day.
+  switch (b.service) {
+    case "headshots": return [start, start + 240];
+    case "event": return [start, start + (["4", "6", "8"].includes(b.hours) ? Number(b.hours) : 8) * 60];
+    case "portrait": return [start, start + 60];
+    case "minis": return [start, start + 15];
+    case "call": return [start, start + 20];
+    default: return [day, day + 1440];
   }
+}
+
+export function bookingConflict(b: Schedule, existing: Schedule[]): string | null {
+  if (b.service === "minis" && existing.filter(x => x.date === b.date && x.service === "minis").length >= MINIS.maxFamilies)
+    return "That mini session day is full. Please choose another date.";
+  const [start, end] = bookingWindow(b);
+  if (existing.some(x => { const [otherStart, otherEnd] = bookingWindow(x); return start < otherEnd && otherStart < end; }))
+    return "That time overlaps another request. Please pick another time.";
+  return null;
+}
+
+function neighboringDates(date: string): [string, string] {
+  const d = new Date(date + "T00:00:00Z");
+  const shift = (n: number) => new Date(d.getTime() + n * 86400000).toISOString().slice(0, 10);
+  return [shift(-1), shift(1)];
+}
+
+type Query = (sql: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
+let pool: import("pg").Pool | undefined;
+async function withPg<T>(fn: (q: Query) => Promise<T>) {
+  if (!process.env.DATABASE_URL) throw new Error("Booking database is not configured");
+  if (!pool) {
+    const { Pool } = await import("pg");
+    pool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
+  }
+  const client = await pool.connect();
+  try {
+    const q: Query = (sql, params) => client.query(sql, params);
+    await q("BEGIN ISOLATION LEVEL READ COMMITTED");
+    try {
+      // One studio/photographer. A transaction-scoped lock serializes both
+      // the overlap check and insert across concurrent server instances.
+      await q("SELECT pg_advisory_xact_lock(1179466562)");
+      await q(`
+        CREATE TABLE IF NOT EXISTS fmk_bookings (
+          id BIGSERIAL PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+          service TEXT NOT NULL, date TEXT NOT NULL, time TEXT NOT NULL,
+          name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL,
+          location TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '',
+          email_status TEXT NOT NULL DEFAULT '', details JSONB
+        )`);
+      await q("ALTER TABLE fmk_bookings ADD COLUMN IF NOT EXISTS details JSONB");
+      const result = await fn(q);
+      await q("COMMIT");
+      return result;
+    } catch (err) {
+      await q("ROLLBACK").catch(() => {});
+      throw err;
+    }
+  } finally {
+    client.release();
+  }
+}
+
+function localOnly() {
+  return !process.env.VERCEL && process.env.NODE_ENV !== "production";
+}
+let fileQueue: Promise<unknown> = Promise.resolve();
+function withFileLock<T>(fn: () => Promise<T>): Promise<T> {
+  const result = fileQueue.then(fn);
+  fileQueue = result.catch(() => {});
+  return result;
 }
 
 async function readFileStore(): Promise<StoredBooking[]> {
   try {
     const raw = await fs.readFile(DATA_FILE, "utf8");
-    return raw.split("\n").filter(Boolean).map((l) => JSON.parse(l) as StoredBooking);
-  } catch {
-    return [];
+    return raw.split("\n").filter(Boolean).map(l => JSON.parse(l) as StoredBooking);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw err;
   }
 }
 
-export async function saveBooking(booking: Booking): Promise<{ id: string; store: string }> {
-  const created_at = new Date().toISOString();
-  console.log("FMK_BOOKING " + JSON.stringify({ ...booking, created_at }));
+async function readSchedule(q: Query, date: string): Promise<Schedule[]> {
+  const res = await q("SELECT service, date, time, details FROM fmk_bookings WHERE date BETWEEN $1 AND $2", neighboringDates(date));
+  return res.rows.map(r => ({
+    service: String(r.service), date: String(r.date), time: String(r.time),
+    hours: String((r.details as Partial<Booking> | null)?.hours ?? ""),
+  }));
+}
+
+export async function saveBooking(booking: Booking): Promise<SaveResult> {
   if (process.env.DATABASE_URL) {
-    try {
-      const id = await withPg(async (q) => {
-        const res = await q(
-          `INSERT INTO fmk_bookings (service, date, time, name, email, phone, location, notes, email_status, details)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'pending',$9) RETURNING id`,
-          [booking.service, booking.date, booking.time, booking.name, booking.email, booking.phone, booking.location, booking.notes, JSON.stringify(booking)]
-        );
-        return String(res.rows[0].id);
-      });
-      return { id, store: "postgres" };
-    } catch (err) {
-      console.error("FMK_BOOKING postgres save failed, using file store:", err);
-    }
+    return withPg(async q => {
+      const conflict = bookingConflict(booking, await readSchedule(q, booking.date));
+      if (conflict) return { conflict };
+      const res = await q(
+        `INSERT INTO fmk_bookings (service, date, time, name, email, phone, location, notes, email_status, details)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'pending',$9) RETURNING id`,
+        [booking.service, booking.date, booking.time, booking.name, booking.email, booking.phone, booking.location, booking.notes, JSON.stringify(booking)]
+      );
+      return { id: String(res.rows[0].id), store: "postgres" };
+    });
   }
-  const record: StoredBooking = { ...booking, id: `bk-${Date.now().toString(36)}`, created_at, email_status: "pending" };
-  try {
+  if (!localOnly()) throw new Error("Booking database is not configured");
+  return withFileLock(async () => {
+    const conflict = bookingConflict(booking, await readFileStore());
+    if (conflict) return { conflict };
+    const record: StoredBooking = { ...booking, id: randomUUID(), created_at: new Date().toISOString(), email_status: "pending" };
     await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
-    await fs.appendFile(DATA_FILE, JSON.stringify(record) + "\n", "utf8");
-    return { id: record.id, store: process.env.VERCEL ? "ephemeral-file" : "file" };
-  } catch (err) {
-    console.error("FMK_BOOKING file save failed (booking is in the log line above):", err);
-    return { id: record.id, store: "log-only" };
-  }
+    const fd = await fs.open(DATA_FILE, "a");
+    try { await fd.writeFile(JSON.stringify(record) + "\n", "utf8"); await fd.sync(); }
+    finally { await fd.close(); }
+    return { id: record.id, store: "file" };
+  });
 }
 
 export async function setEmailStatus(id: string, store: string, status: string) {
@@ -138,13 +203,15 @@ export async function setEmailStatus(id: string, store: string, status: string) 
     }
     return;
   }
-  if (store === "file" || store === "ephemeral-file") {
+  if (store === "file") {
     try {
-      const all = await readFileStore();
-      const next = all.map((b) => (b.id === id ? { ...b, email_status: status } : b));
-      const tmp = DATA_FILE + ".tmp";
-      await fs.writeFile(tmp, next.map((b) => JSON.stringify(b)).join("\n") + "\n", "utf8");
-      await fs.rename(tmp, DATA_FILE);
+      await withFileLock(async () => {
+        const all = await readFileStore();
+        const next = all.map((b) => (b.id === id ? { ...b, email_status: status } : b));
+        const tmp = DATA_FILE + ".tmp";
+        await fs.writeFile(tmp, next.map((b) => JSON.stringify(b)).join("\n") + "\n", "utf8");
+        await fs.rename(tmp, DATA_FILE);
+      });
     } catch (err) {
       console.error("email status update failed", err);
     }
@@ -153,8 +220,7 @@ export async function setEmailStatus(id: string, store: string, status: string) 
 
 export async function listBookings(limit = 300): Promise<StoredBooking[]> {
   if (process.env.DATABASE_URL) {
-    try {
-      return await withPg(async (q) => {
+    return await withPg(async (q) => {
         const res = await q(
           `SELECT id, created_at, service, date, time, name, email, phone, location, notes, email_status, details
            FROM fmk_bookings ORDER BY id DESC LIMIT $1`,
@@ -182,28 +248,23 @@ export async function listBookings(limit = 300): Promise<StoredBooking[]> {
           } as StoredBooking;
         });
       });
-    } catch (err) {
-      console.error("listBookings postgres failed", err);
-    }
   }
+  if (!localOnly()) throw new Error("Booking database is not configured");
   return (await readFileStore()).reverse().slice(0, limit);
 }
 
-/** Times already requested on a date (any service: one photographer). */
-export async function takenTimes(date: string): Promise<{ times: string[]; minisCount: number }> {
-  const all = await listBookings(1000);
-  const same = all.filter((b) => b.date === date);
+/** Public availability returns only requested times and counts, never client information. */
+export async function takenTimes(date: string, service?: string, hours = "4"): Promise<{ times: string[]; minisCount: number }> {
+  const existing = process.env.DATABASE_URL
+    ? await withPg(q => readSchedule(q, date))
+    : localOnly() ? await readFileStore() : (() => { throw new Error("Booking database is not configured"); })();
+  const same = existing.filter(b => b.date === date);
+  const svc = service && getService(service);
   return {
-    times: Array.from(new Set(same.map((b) => b.time))),
-    minisCount: same.filter((b) => b.service === "minis").length,
+    times: svc ? svc.times.filter(time => bookingConflict({ date, time, service: svc.id, hours }, existing))
+               : Array.from(new Set(same.map(b => b.time))),
+    minisCount: same.filter(b => b.service === "minis").length,
   };
-}
-
-export async function slotConflict(b: Booking): Promise<string | null> {
-  const { times, minisCount } = await takenTimes(b.date);
-  if (times.includes(b.time)) return "That time was just requested by someone else. Please pick another time.";
-  if (b.service === "minis" && minisCount >= MINIS.maxFamilies) return "That mini session day is full. Please choose the overflow date.";
-  return null;
 }
 
 /* ---------------- email ----------------

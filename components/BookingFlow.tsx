@@ -52,6 +52,8 @@ export default function BookingFlow() {
   const [taken, setTaken] = useState<string[]>([]);
   const [minisCount, setMinisCount] = useState(0);
   const [loadingTimes, setLoadingTimes] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState(false);
+  const availabilityRequest = useRef(0);
   const [d, setD] = useState<Details>({ name: "", email: "", phone: "", company: "", location: "", teamSize: "", hours: "4", notes: "", website: "" });
   const [errors, setErrors] = useState<Partial<Record<keyof Details, string>>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -90,18 +92,25 @@ export default function BookingFlow() {
   }, []);
 
   const loadTimes = useCallback(async (day: string) => {
+    const request = ++availabilityRequest.current;
     setLoadingTimes(true);
+    setAvailabilityError(false);
+    setTaken([]);
+    setMinisCount(0);
     try {
-      const r = await fetch(`/api/availability?date=${day}`, { cache: "no-store" });
+      const params = new URLSearchParams({ date: day, service: svc?.id || "", hours: d.hours });
+      const r = await fetch(`/api/availability?${params}`, { cache: "no-store" });
+      if (!r.ok) throw new Error("Availability unavailable");
       const j = await r.json();
+      if (request !== availabilityRequest.current) return;
       setTaken(Array.isArray(j.taken) ? j.taken : []);
       setMinisCount(Number(j.minisCount) || 0);
     } catch {
-      setTaken([]);
+      if (request === availabilityRequest.current) setAvailabilityError(true);
     } finally {
-      setLoadingTimes(false);
+      if (request === availabilityRequest.current) setLoadingTimes(false);
     }
-  }, []);
+  }, [svc?.id, d.hours]);
 
   const pickService = (s: BookingService) => {
     setSvc(s);
@@ -381,7 +390,9 @@ export default function BookingFlow() {
             <fieldset className="bk-panel">
               <legend className="h3" tabIndex={-1} data-focus>Pick a start time</legend>
               <p className="small bk-hint">{fmtDate(date)}, Central time. {svc.durationLabel}.</p>
-              {minisFull ? (
+              {availabilityError ? (
+                <p className="bk-alert" role="alert">Availability could not be checked. <button type="button" className="link" onClick={() => loadTimes(date)}>Try again</button> or <a href={STUDIO.phoneHref}>call us</a>.</p>
+              ) : minisFull ? (
                 <p className="bk-alert">
                   All {MINIS.maxFamilies} mini sessions on this day are taken.{" "}
                   {date !== MINIS.overflowDate && (

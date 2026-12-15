@@ -200,7 +200,7 @@ export function dayOfWeek(iso: string) {
 
 /** Server and client share this to decide if a date can be requested. */
 export function isDateBookable(service: BookingService, iso: string, today = todayCT()): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !Number.isFinite(Date.parse(iso)) || new Date(iso).toISOString().slice(0, 10) !== iso) return false;
   if (service.kind === "minis") return MINIS.dates.includes(iso) && iso >= today;
   if (iso <= today) return false; // next-day onward
   // up to ~18 months out
