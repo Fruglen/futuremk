@@ -19,13 +19,16 @@ Push to `main` deploys to futuremk.com through the connected Vercel project.
 ## Booking system
 `/book` runs service → date → time → details → submit, entirely on-site.
 `POST /api/bookings` validates against the same rules as the UI (`lib/site.ts`),
-rejects double-booked slots (409), stores the request, then emails it to
+rejects overlapping sessions (409) in a locked Postgres transaction, commits the request, then emails it to
 info@futuremk.com. `GET /api/availability?date=YYYY-MM-DD` returns requested
 times so the calendar greys them out.
 
-Storage, in order: Postgres when `DATABASE_URL` is set (table `fmk_bookings`),
-otherwise a JSONL file (`data/` locally, `/tmp` on Vercel, which is not durable).
-Every booking is also written to the server log as a `FMK_BOOKING {…}` line.
+Storage: Postgres (`DATABASE_URL`, table `fmk_bookings`) is required in production.
+Local single-process development without a database may use a JSONL file in `data/`.
+If Postgres is unavailable, bookings and availability return 503; there is no
+ephemeral/log-only fallback. The customer can retry or use the email alternative.
+Headshots reserve four hours, events their selected duration, portraits one hour,
+planning calls 20 minutes, minis 15 minutes, weddings and content a full day.
 
 Email, in order: Resend when `RESEND_API_KEY` is set; otherwise FormSubmit
 (formsubmit.co) to info@futuremk.com. The email status is stored on the booking.
@@ -34,7 +37,7 @@ Email, in order: Resend when `RESEND_API_KEY` is set; otherwise FormSubmit
 - `RESEND_API_KEY`: booking emails via Resend (recommended).
 - `RESEND_FROM`: optional sender, default `Future MK Photos <bookings@futuremk.com>` (domain must be verified in Resend).
 - `BOOKING_NOTIFY_EMAIL`: optional, default `info@futuremk.com`.
-- `DATABASE_URL`: Postgres/Neon for durable storage.
+- `DATABASE_URL`: Required production Postgres connection for booking storage.
 - `ADMIN_TOKEN`: protects `/admin/bookings` and `/api/admin/bookings`.
 - `FORMSUBMIT_DISABLED=1`: turn off the FormSubmit fallback (used for local tests).
 

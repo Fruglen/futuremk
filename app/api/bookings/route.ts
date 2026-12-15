@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { validateBooking, saveBooking, sendBookingEmail, setEmailStatus, slotConflict } from "@/lib/bookings";
+import { validateBooking, saveBooking, sendBookingEmail, setEmailStatus } from "@/lib/bookings";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,13 +24,18 @@ export async function POST(req: Request) {
   }
   const booking = result.value;
 
-  const conflict = await slotConflict(booking);
-  if (conflict) {
-    return NextResponse.json({ success: false, error: conflict, conflict: true }, { status: 409 });
+  let saved: Awaited<ReturnType<typeof saveBooking>>;
+  try {
+    saved = await saveBooking(booking);
+  } catch {
+    // Never promise a booking was saved if the database could not commit.
+    console.error("Booking storage unavailable");
+    return NextResponse.json({ success: false, error: "network" }, { status: 503 });
   }
-
-  // Store first, so a mail failure can never lose a booking.
-  const { id, store } = await saveBooking(booking);
+  if ("conflict" in saved) {
+    return NextResponse.json({ success: false, error: saved.conflict, conflict: true }, { status: 409 });
+  }
+  const { id, store } = saved;
   const emailStatus = await sendBookingEmail(booking, id);
   await setEmailStatus(id, store, emailStatus);
 
@@ -38,7 +43,7 @@ export async function POST(req: Request) {
     success: true,
     id,
     store,
-    email: emailStatus.startsWith("sent") ? "sent" : "queued",
+    email: emailStatus.startsWith("sent") ? "sent" : "not-sent",
   });
 }
 
