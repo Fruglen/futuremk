@@ -56,3 +56,9 @@ npm install
 npm run dev
 npm run build && npm start
 ```
+
+## Booking regression tests
+Run `sh scripts/test-bookings.sh`. For integration tests, set
+`BOOKING_TEST_DATABASE_URL` to a fresh disposable PostgreSQL database and
+`BOOKING_TEST_UNAVAILABLE_DATABASE_URL` to a deliberately unreachable test endpoint.
+Never point these test variables at production.
