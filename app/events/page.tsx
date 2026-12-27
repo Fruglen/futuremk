@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { EVENTS_LD } from "@/lib/schema";
 import Link from "next/link";
 import SpiralGallery from "@/components/heroes/SpiralGallery";
 import Lines from "@/components/Lines";
@@ -12,31 +14,32 @@ export const metadata: Metadata = {
   description:
     "Corporate event photography and video across Dallas-Fort Worth. Event video from $1,200 for 4 hours. Brand content: 5 finished videos from $500. Conventions, galas, launches and celebrations.",
   alternates: { canonical: "/events" },
-  openGraph: { title: "Events and Content | Future MK Photos", url: "/events", images: ["/img/ev-white-party.jpg"] },
+  openGraph: { type: "website", siteName: "Future MK Photos", locale: "en_US", title: "Events and Content | Future MK Photos", url: "/events", images: ["/img/ev-white-party.jpg"] },
 };
 
 const SPIRAL = [
-  { name: "ev-convention", alt: "" },
-  { name: "ev-white-party", alt: "" },
-  { name: "ev-red-dress", alt: "" },
-  { name: "ev-laughing", alt: "" },
-  { name: "ev-sorority", alt: "" },
-  { name: "ev-mocha", alt: "" },
-  { name: "ev-dancefloor", alt: "" },
-  { name: "ev-vera", alt: "" },
-  { name: "ev-wine", alt: "" },
-  { name: "ev-leo", alt: "" },
-  { name: "ev-grad-ceremony", alt: "" },
-  { name: "ev-andin", alt: "" },
-  { name: "ev-neh", alt: "" },
-  { name: "ev-table", alt: "" },
-  { name: "ct-clothing", alt: "" },
-  { name: "ev-decor", alt: "" },
+  { name: "ev-convention", alt: "Guest smiling at the BCA-USA annual convention" },
+  { name: "ev-white-party", alt: "Guests in all white posed in front of a fiftieth birthday banner" },
+  { name: "ev-red-dress", alt: "Woman in a red gown celebrating with her guests" },
+  { name: "ev-laughing", alt: "Guests in bright outfits laughing together at a house party" },
+  { name: "ev-sorority", alt: "Sorority members posed on a staircase making their hand sign" },
+  { name: "ev-mocha", alt: "Mothers' group in pink at their holiday dinner" },
+  { name: "ev-dancefloor", alt: "Guests filling the room at a Valentine's party" },
+  { name: "ev-vera", alt: "Woman in a pink gown between marquee number 50 letters at her birthday party" },
+  { name: "ev-wine", alt: "Couple at a traditional wine carrying ceremony" },
+  { name: "ev-leo", alt: "Guest of honor in a white suit beside his birthday balloons" },
+  { name: "ev-grad-ceremony", alt: "Graduate in a kente stole holding her diploma at her graduation celebration" },
+  { name: "ev-andin", alt: "Graduate in a navy gown and gold stole seated on a white sofa" },
+  { name: "ev-neh", alt: "Six friends in evening dresses posed together at a dinner party" },
+  { name: "ev-table", alt: "Gold-rimmed place setting with a believe place card at a holiday dinner" },
+  { name: "ct-clothing", alt: "Model in a cream tracksuit and cap for a clothing brand shoot" },
+  { name: "ev-decor", alt: "Reserved banquet table with purple floral centerpiece and gold chargers in a ballroom" },
 ];
 
 export default function Events() {
   return (
     <>
+      <JsonLd data={EVENTS_LD} />
       <section className="hero hero-ev" aria-labelledby="ev-title">
         <SpiralGallery items={SPIRAL} />
         <div className="ev-veil" />

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { HEADSHOTS_LD } from "@/lib/schema";
 import Link from "next/link";
 import ParticlePortrait from "@/components/heroes/ParticlePortrait";
 import ExplodedView from "@/components/ExplodedView";
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
   description:
     "Team headshots photographed at your Dallas-Fort Worth office. $595 session fee, from $165 per person, one retouched headshot per person included free. Published pricing for 5 to 30+ people.",
   alternates: { canonical: "/headshots" },
-  openGraph: { title: "Corporate Team Headshots, Retouched Free | Future MK Photos", url: "/headshots", images: ["/img/hs-white-suit.jpg"] },
+  openGraph: { type: "website", siteName: "Future MK Photos", locale: "en_US", title: "Corporate Team Headshots, Retouched Free | Future MK Photos", url: "/headshots", images: ["/img/hs-white-suit.jpg"] },
 };
 
 const money = (n: number) => "$" + n.toLocaleString("en-US");
@@ -22,6 +24,7 @@ const money = (n: number) => "$" + n.toLocaleString("en-US");
 export default function Headshots() {
   return (
     <>
+      <JsonLd data={HEADSHOTS_LD} />
       <section className="hero hero-hs" aria-labelledby="hs-title">
         <ParticlePortrait src="/img/face-2.jpg" alt="Corporate headshot of a man in a navy three-piece suit and glasses" />
         <div className="scrim-b" />

@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Motion from "@/components/Motion";
 import { STUDIO } from "@/lib/site";
+import { businessLd, websiteLd, ldHtml } from "@/lib/schema";
 
 const archivo = localFont({
   src: [
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Future MK Photos",
+    locale: "en_US",
     images: ["/img/og.jpg"],
   },
   twitter: { card: "summary_large_image" },
@@ -38,20 +40,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const ld = {
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: STUDIO.name,
-  url: STUDIO.url,
-  email: STUDIO.email,
-  telephone: "+1-469-974-7444",
-  image: `${STUDIO.url}/img/og.jpg`,
-  founder: { "@type": "Person", name: STUDIO.lead },
-  foundingDate: String(STUDIO.since),
-  address: { "@type": "PostalAddress", addressLocality: "Richardson", addressRegion: "TX", addressCountry: "US" },
-  areaServed: "Dallas-Fort Worth, Texas",
-  sameAs: [STUDIO.instagram, STUDIO.galleries],
-};
+
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -59,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* mark JS before paint so reveal states never flash */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldHtml([businessLd, websiteLd]) }} />
       </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { WEDDINGS_LD } from "@/lib/schema";
 import Link from "next/link";
 import LiquidHero from "@/components/heroes/LiquidHero";
 import Lines from "@/components/Lines";
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
   description:
     "Wedding photography from $1,500 and wedding films from $2,000 across Dallas-Fort Worth. Full gallery edited, 40 retouched signature images included free. White weddings and traditional marriages.",
   alternates: { canonical: "/weddings" },
-  openGraph: { title: "Weddings | Future MK Photos", url: "/weddings", images: ["/img/wd-terence.jpg"] },
+  openGraph: { type: "website", siteName: "Future MK Photos", locale: "en_US", title: "Weddings | Future MK Photos", url: "/weddings", images: ["/img/wd-terence.jpg"] },
 };
 
 const HERO = ["/img/wd-terence.jpg", "/img/wd-trad-couple.jpg", "/img/wd-heart-kiss.jpg", "/img/wd-engagement-red.jpg"];
@@ -25,6 +27,7 @@ const HERO_ALTS = [
 export default function Weddings() {
   return (
     <>
+      <JsonLd data={WEDDINGS_LD} />
       <section className="hero hero-wd" aria-labelledby="wd-title">
         <LiquidHero images={HERO} alts={HERO_ALTS} />
         <div className="scrim-t" />

@@ -82,7 +82,7 @@ export default function SpiralGallery({ items }: { items: { name: string; alt: s
       <div className="sp-ring" ref={ring}>
         {items.map((it) => (
           <div className="sp-card" key={it.name}>
-            <Photo name={it.name} alt="" sizes="(max-width: 700px) 40vw, 18vw" />
+            <Photo name={it.name} alt={it.alt} sizes="(max-width: 700px) 40vw, 18vw" />
           </div>
         ))}
       </div>

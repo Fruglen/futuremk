@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { PORTRAITS_LD } from "@/lib/schema";
 import Link from "next/link";
 import DepthParallax from "@/components/heroes/DepthParallax";
 import Lines from "@/components/Lines";
@@ -11,23 +13,24 @@ export const metadata: Metadata = {
   description:
     "Portrait and family sessions in Dallas-Fort Worth for $350: one session, one location, 10 retouched images of your choice included free. Maternity, graduation, birthdays and family portraits.",
   alternates: { canonical: "/portraits" },
-  openGraph: { title: "Portraits and Family | Future MK Photos", url: "/portraits", images: ["/img/pt-flower-maternity.jpg"] },
+  openGraph: { type: "website", siteName: "Future MK Photos", locale: "en_US", title: "Portraits and Family | Future MK Photos", url: "/portraits", images: ["/img/pt-flower-maternity.jpg"] },
 };
 
 export default function Portraits() {
   return (
     <>
+      <JsonLd data={PORTRAITS_LD} />
       <section className="hero hero-pt" aria-labelledby="pt-title">
         <DepthParallax
           layers={[
-            { name: "pt-family-dark", alt: "", x: 56, y: 10, w: 26, z: -420 },
-            { name: "pt-flower-maternity", alt: "", x: 6, y: 8, w: 17, z: -160 },
-            { name: "pt-grad-medal", alt: "", x: 77, y: 34, w: 16, z: 40 },
-            { name: "pt-arlette", alt: "", x: 30, y: 4, w: 15, z: -280 },
-            { name: "pt-child-cameroon", alt: "", x: 64, y: 52, w: 14, z: 160 },
-            { name: "pt-blue-gown", alt: "", x: 14, y: 46, w: 24, z: -60 },
-            { name: "pt-lilac", alt: "", x: 44, y: 40, w: 13, z: 120 },
-            { name: "pt-toddler-grass", alt: "", x: 86, y: 4, w: 12, z: -220 },
+            { name: "pt-family-dark", alt: "Family portrait of a couple holding their toddler son on a grey studio backdrop", x: 56, y: 10, w: 26, z: -420 },
+            { name: "pt-flower-maternity", alt: "Maternity portrait in front of a giant white flower", x: 6, y: 8, w: 17, z: -160 },
+            { name: "pt-grad-medal", alt: "Graduate in a blue gown holding up her medal at sunset", x: 77, y: 34, w: 16, z: 40 },
+            { name: "pt-arlette", alt: "Woman in a black tulle gown seated against a gold studio backdrop", x: 30, y: 4, w: 15, z: -280 },
+            { name: "pt-child-cameroon", alt: "Young girl in a Cameroonian toghu dress photographed from above on dark fur", x: 64, y: 52, w: 14, z: 160 },
+            { name: "pt-blue-gown", alt: "Maternity portrait in a flowing sky-blue gown on a misty blue set", x: 14, y: 46, w: 24, z: -60 },
+            { name: "pt-lilac", alt: "Graduate in a lilac dress seated in a cream studio set", x: 44, y: 40, w: 13, z: 120 },
+            { name: "pt-toddler-grass", alt: "Studio maternity portrait in a blush pink tulle gown", x: 86, y: 4, w: 12, z: -220 },
           ]}
         />
         <div className="scrim-b" />

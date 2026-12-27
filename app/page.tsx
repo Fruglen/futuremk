@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import HeroSlides, { type HeroSlide } from "@/components/heroes/HeroSlides";
 import Lines from "@/components/Lines";
@@ -6,6 +7,13 @@ import TeamCalc from "@/components/TeamCalc";
 import Accordion from "@/components/Accordion";
 import Arrow from "@/components/Arrow";
 import { STUDIO } from "@/lib/site";
+
+export const metadata: Metadata = {
+  description:
+    "Team headshots at your office anywhere in Dallas-Fort Worth, with published pricing and free retouching. Plus events, weddings and portraits. Richardson, TX.",
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: "Future MK Photos", locale: "en_US", url: "/", images: ["/img/og.jpg"] },
+};
 
 const HERO_SLIDES: HeroSlide[] = [
   { photo: "hs-pink-suit", alt: "Man in a red blazer holding a football outdoors", label: "Headshots", href: "/headshots" },

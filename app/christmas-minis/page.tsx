@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     "Christmas mini sessions at Prairie Creek Park, Richardson: Saturday Dec 12, 2:00 to 5:00 PM, 15 minutes, $200 per family, 7 families only. Overflow date Dec 19. Gallery by Dec 20.",
   alternates: { canonical: "/christmas-minis" },
-  openGraph: { title: "Christmas Minis, Dec 12 | Future MK Photos", url: "/christmas-minis", images: ["/img/xm-formal.jpg"] },
+  openGraph: { type: "website", siteName: "Future MK Photos", locale: "en_US", title: "Christmas Minis, Dec 12 | Future MK Photos", url: "/christmas-minis", images: ["/img/xm-formal.jpg"] },
 };
 
 export default function ChristmasMinis() {

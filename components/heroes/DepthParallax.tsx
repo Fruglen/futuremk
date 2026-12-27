@@ -67,7 +67,7 @@ export default function DepthParallax({ layers }: { layers: Layer[] }) {
             data-z={l.z}
             style={{ left: `${l.x}%`, top: `${l.y}%`, width: `${l.w}%`, ['--w' as string]: `${l.w}%`, ['--x' as string]: `${l.x}%`, transform: `translate3d(0,0,${l.z}px)`, filter: `brightness(${Math.max(0.55, Math.min(1, 0.85 + l.z / 1200))})` }}
           >
-            <Photo name={l.name} alt="" sizes={`${Math.round(l.w * 1.3)}vw`} />
+            <Photo name={l.name} alt={l.alt} sizes={`${Math.round(l.w * 1.3)}vw`} />
           </div>
         ))}
       </div>

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     "Book Future MK Photos online: choose a service, a date and a start time. Your request goes straight to info@futuremk.com and Glen confirms by email. Headshots, events, content, weddings, portraits and Christmas minis.",
   alternates: { canonical: "/book" },
-  openGraph: { title: "Book a Date | Future MK Photos", url: "/book", images: ["/img/og.jpg"] },
+  openGraph: { type: "website", siteName: "Future MK Photos", locale: "en_US", title: "Book a Date | Future MK Photos", url: "/book", images: ["/img/og.jpg"] },
 };
 
 export default function Book() {
